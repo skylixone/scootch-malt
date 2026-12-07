@@ -56,6 +56,12 @@ Then open http://localhost:5199. Press ⇧L for the layers panel.
 
 Read [AGENTS.md](AGENTS.md) for the commands, module map and rules. Read [docs/architecture.md](docs/architecture.md) for the panel model and the CSS build. Decisions are in [docs/decisions](docs/decisions).
 
+```bash
+npm test        # unit tests
+npm run test:ui # Playwright, against the demo
+npm run build   # tsc plus the CSS inline step
+```
+
 ## With an AI agent
 
 Paste this to your agent and it sets Scootch up for you:

@@ -13,7 +13,7 @@ Scootch Malt is a fork of [saniaio/scootch](https://github.com/saniaio/scootch).
 | `npm ci` | Install. If npm reports a cache permission error, run `npm ci --cache .npm-cache`. |
 | `npm run demo` | Start the demo app at http://127.0.0.1:5199. |
 | `npm test` | Run the unit tests. |
-| `npm run test:ui` | Run the Playwright tests. Added with the UI harness. |
+| `npm run test:ui` | Run the Playwright tests. Starts the demo if needed. |
 | `npm run build` | Compile, add .js extensions, and inline the CSS into dist. |
 
 ## Layout
@@ -54,5 +54,5 @@ Scootch Malt is a fork of [saniaio/scootch](https://github.com/saniaio/scootch).
 1. `npm test`
 2. `npm run build`
 3. `grep sc-layers dist/styles.js` (or the equivalent check for your feature)
-4. `npm run test:ui` when the harness is merged
+4. `npm run test:ui`
 5. Screenshots at 1440 and 1024 for UI work
