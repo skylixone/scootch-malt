@@ -52,6 +52,10 @@ npm run demo
 
 Then open http://localhost:5199. Press ⇧L for the layers panel.
 
+## Development
+
+Read [AGENTS.md](AGENTS.md) for the commands, module map and rules. Read [docs/architecture.md](docs/architecture.md) for the panel model and the CSS build. Decisions are in [docs/decisions](docs/decisions).
+
 ## With an AI agent
 
 Paste this to your agent and it sets Scootch up for you:

@@ -207,21 +207,6 @@ const lucideSet = {
     tags: ["columns","grid","layout","split","table"],
     nodes: [["rect",{"width":18,"height":18,"x":3,"y":3,"rx":2}],["path",{"d":"M9 3v18"}],["path",{"d":"M15 3v18"}]],
   },
-  Layers: {
-    lucide: 'layers',
-    tags: ["layers","stack","tree","panel","outline","structure"],
-    nodes: [["path",{"d":"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"}],["path",{"d":"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"}],["path",{"d":"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"}]],
-  },
-  Frame: {
-    lucide: 'frame',
-    tags: ["frame","container","box","group","layer","layout"],
-    nodes: [["line",{"x1":22,"x2":2,"y1":6,"y2":6}],["line",{"x1":22,"x2":2,"y1":18,"y2":18}],["line",{"x1":6,"x2":6,"y1":2,"y2":22}],["line",{"x1":18,"x2":18,"y1":2,"y2":22}]],
-  },
-  Image: {
-    lucide: 'image',
-    tags: ["image","picture","photo","media","canvas"],
-    nodes: [["rect",{"width":18,"height":18,"x":3,"y":3,"rx":2,"ry":2}],["circle",{"cx":9,"cy":9,"r":2}],["path",{"d":"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"}]],
-  },
 } satisfies Record<string, IconDef>
 
 // Our own, in Lucide's style
@@ -415,6 +400,3 @@ export const LineSolid = icons.LineSolid
 export const CornerRadius = icons.CornerRadius
 export const LineDotted = icons.LineDotted
 export const Link = icons.Link
-export const Layers = icons.Layers
-export const Frame = icons.Frame
-export const Image = icons.Image
