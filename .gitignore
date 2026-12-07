@@ -5,3 +5,6 @@ dist
 .npm-cache
 .shots
 .notes
+test-results
+playwright-report
+blob-report
