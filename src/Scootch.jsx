@@ -7,10 +7,12 @@
 //   Draw    – ⇧P (or the pen in the bar): drag to sketch over the page, a comment per stroke if you like.
 //             Stopping saves the sketch as a note pinned to the element under it, drawn there from then on.
 //   Rulers  – Figma-style rulers on the top and left edges; drag guides out of them (⇧R).
-// The tools' shortcuts are all Shift and a key (⇧V inspect, ⇧P draw, ⇧, settings, ⇧R rulers, and ⇧G when there are
-// grids), so they never fire while you type.
+// The tools' shortcuts are all Shift and a key (⇧V inspect, ⇧P draw, ⇧, settings, ⇧L layers, ⇧R rulers, and ⇧G
+// when there are grids), so they never fire while you type.
 //   Dock    – the panel can sit beside the page, like the browser's inspect panel, so nothing is
 //             hidden under it. The page's @media then goes by the page's width (breakpoint.js).
+//   Layers  – ⇧L: the page's DOM as a Figma-style tree over the left edge; a row selects its element,
+//             the tree opens to whatever is selected, and hovering a row outlines it on the page.
 //   Breakpoint – every note quietly records which breakpoint the window was in, worked out from the
 //             app's own CSS (breakpoint.js). The panel doesn't show it.
 //   Tabs    – the app can add its own tabs next to Inspect (the `tabs` prop: { id, label, render }).
@@ -24,8 +26,9 @@ import { configure } from './tokens'
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CommentBox, Markers, Sketches, anchorFor, elementFor, mcpRunning, sendToWebhook, setNotesApi, toRelative, useFrame, useNotes } from './Notes'
 import SettingsPage, { UnitsContext, cleanSettings, useBlockHovers, useWiggle } from './Settings'
-import { ALargeSmall, ColorPicker, Gear, Moon, MousePointer, Sun, AnchorGrid, ArrowCounterClockwise, ArrowDown, ArrowUp, ArrowLeftRight, ArrowRight, Bold, Button, CaretDown, Columns, GapHorizontal, GapVertical, JustifyAround, JustifyBetween, JustifyPacked, LineDashed, LineDotted, LineSolid, CornerRadius, Minus, NumberField, Rows, SidePicker, WrapText, LetterSpacing, LineHeight, List, PanelRight, PencilSimple, Plus, RulerCorner, SegmentedControl, ScrollArea, Select, Slider, Switch, Textarea, TokenField, Type, X, BoxModel as LibraryBoxModel, NoteList } from './system/index'
+import { ALargeSmall, ColorPicker, Gear, Moon, MousePointer, Sun, AnchorGrid, ArrowCounterClockwise, ArrowDown, ArrowUp, ArrowLeftRight, ArrowRight, Bold, Button, CaretDown, Columns, GapHorizontal, GapVertical, JustifyAround, JustifyBetween, JustifyPacked, LineDashed, LineDotted, LineSolid, CornerRadius, Layers as LayersIcon, Minus, NumberField, Rows, SidePicker, WrapText, LetterSpacing, LineHeight, List, PanelRight, PencilSimple, Plus, RulerCorner, SegmentedControl, ScrollArea, Select, Slider, Switch, Textarea, TokenField, Type, X, BoxModel as LibraryBoxModel, NoteList } from './system/index'
 import Rulers, { RULER_SIZE } from './Rulers'
+import Layers from './Layers'
 import {
   colourTokens,
   componentPath,
@@ -1619,7 +1622,7 @@ function InkPicker({ ink, onInk }) {
 // One bar: the name on the left (not in the bottom bar layout, bare), the tools on the right.
 // embed: the panel sits in the page (ScootchEmbed), so dock and close are left out: it is already in the
 // page and always open
-function PanelBar({ changes, onChanges, inspecting, onInspect, drawing, onDrawing, rulers, onRulers, docked, onDocked, dockOff, onClose, theme, onTheme, settings, onSettings, grab, embed, bare }) {
+function PanelBar({ changes, onChanges, inspecting, onInspect, drawing, onDrawing, layers, onLayers, rulers, onRulers, docked, onDocked, dockOff, onClose, theme, onTheme, settings, onSettings, grab, embed, bare }) {
   // The bar layout's bar has bigger icons (18; the stroke stays 2px, as it does at any size)
   const icon = bare ? 18 : 16
   const settingsButton = (
@@ -1663,6 +1666,17 @@ function PanelBar({ changes, onChanges, inspecting, onInspect, drawing, onDrawin
           </button>
         )}
         <span className="sc-bar-divider" aria-hidden />
+        {onLayers && (
+          <button
+            className="sc-icon"
+            aria-pressed={!!layers}
+            title={layers ? 'Hide layers (⇧L)' : 'Show layers (⇧L)'}
+            aria-label="Layers"
+            onClick={onLayers}
+          >
+            <LayersIcon size={icon} />
+          </button>
+        )}
         {onRulers && (
           <button className="sc-icon" aria-pressed={!!rulers} title={rulers ? 'Hide rulers (⇧R)' : 'Show rulers (⇧R)'} onClick={onRulers}>
             <RulerIcon size={icon} />
@@ -2007,6 +2021,9 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
   const [embedRulers, setEmbedRulers] = useState(false)
   const [rulersOn, setRulers] = embed ? [embedRulers, setEmbedRulers] : [savedRulers, saveRulers]
   const rulers = canRule && rulersOn
+  // The layers panel: the page's tree, over the left edge. The embedded panel has none
+  const [layersOn, setLayers] = usePersisted('scootch-layers', false)
+  const layers = !embed && layersOn
   // Embedded, the rulers slide away once the page has scrolled past what the panel inspects (or past
   // `rulersUntil`), and come back with it, so they're only there while there's something of it to measure
   const rulersAway = useRulersAway(embed && rulers ? scope || 'body' : null, rulersUntil)
@@ -2183,6 +2200,11 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
         e.preventDefault()
         setDocked((v) => !v)
       }
+      // ⇧L shows or hides the layers panel
+      if (!embed && shifted && e.code === 'KeyL') {
+        e.preventDefault()
+        setLayers((v) => !v)
+      }
       if (!embed && shifted && e.code === 'Comma') {
         e.preventDefault()
         // From drawing, Settings leaves it and opens
@@ -2227,7 +2249,7 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
       window.removeEventListener('keydown', before, true)
       window.removeEventListener('keydown', onKey)
     }
-  }, [setRulers, setHidden, setTab, setDocked, embed, bar, canDraw, canRule])
+  }, [setRulers, setHidden, setTab, setDocked, setLayers, embed, bar, canDraw, canRule])
 
   useEffect(() => {
     if (!active) setDrawing(false)
@@ -2678,6 +2700,8 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
       <PanelBar
         drawing={drawing}
         onDrawing={canDraw ? () => setDrawing((d) => !d) : undefined}
+        layers={layers}
+        onLayers={embed ? undefined : () => setLayers((v) => !v)}
         rulers={rulers}
         onRulers={canRule ? () => setRulers((r) => !r) : undefined}
         docked={docked}
@@ -2761,6 +2785,24 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
         <style data-scootch>
           {`html { margin: ${rulers && !rulersAway ? RULER_SIZE : 0}px ${isDocked ? dockWidth : 0}px 0 ${rulers && !rulersAway ? RULER_SIZE : 0}px !important;${rulersEased ? ' transition: margin var(--dur-slow, 400ms) var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1));' : ''} }${embed ? ' @media (prefers-reduced-motion: reduce) { html { transition: none !important; } }' : ''}`}
         </style>
+      )}
+      {active && !embed && (
+        <Layers
+          open={layers}
+          selected={selected}
+          theme={theme}
+          rulers={rulers && !rulersAway}
+          onClose={() => setLayers(false)}
+          onSelect={(el) => {
+            // Picking a layer leaves drawing, as ⇧V does: the element is what's shown next
+            setDrawing(false)
+            setSelected(el)
+            setGuide(null)
+            setSpot({ fx: 0, fy: 0 })
+            setFocusNote(null)
+            setTab('inspect')
+          }}
+        />
       )}
       {active && rulers && <Rulers selected={selected} right={isDocked ? dockWidth : 0} storeKey={embed ? 'scootch-embed-guides' : undefined} pickedId={guide?.id} onPick={pickGuide} onMove={moveGuide} away={rulersAway} eased={rulersEased} />}
       {active && <HoverBoxes selected={selected} pickable={pickable} />}

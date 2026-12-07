@@ -261,11 +261,12 @@ const SEND_HELP = {
 }
 
 // Each key is a keycap; a word in [brackets] is said, not pressed
-// The shortcuts, in the bar's order left to right (inspect, draw | rulers, dock), then light or dark,
-// settings and the rest. The same in both layouts
+// The shortcuts, in the bar's order left to right (inspect, draw | layers, rulers, dock), then light or
+// dark, settings and the rest. The same in both layouts
 const SHORTCUTS = [
   ['Inspect', ['⇧', 'V']],
   ['Draw', ['⇧', 'P']],
+  ['Layers', ['⇧', 'L']],
   ['Rulers', ['⇧', 'R']],
   ['Dock', ['⇧', 'D']],
   ['Light/Dark', ['⇧', 'T']],

@@ -1,5 +1,5 @@
 // The pieces of the design system Scootch uses. This file is written out with every release.
-export { ALargeSmall, ArrowCounterClockwise, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Bold, CaretDown, Check, Columns, Copy, CornerRadius, GapHorizontal, GapVertical, Gear, Info, JustifyAround, JustifyBetween, JustifyPacked, LetterSpacing, LineDashed, LineDotted, LineHeight, LineSolid, List, Minus, Moon, MousePointer, PanelRight, PencilSimple, Plus, Rows, RulerCorner, Sun, Type, WrapText, X } from './icons'
+export { ALargeSmall, ArrowCounterClockwise, ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Bold, CaretDown, Check, Columns, Copy, CornerRadius, Frame, GapHorizontal, GapVertical, Gear, Image, Info, JustifyAround, JustifyBetween, JustifyPacked, Layers, LetterSpacing, LineDashed, LineDotted, LineHeight, LineSolid, List, Minus, Moon, MousePointer, PanelRight, PencilSimple, Plus, Rows, RulerCorner, SquareDot, Sun, Type, WrapText, X } from './icons'
 export { default as AnchorGrid } from './AnchorGrid'
 export { BoxModel } from './Spacing'
 export { default as Button } from './Button'

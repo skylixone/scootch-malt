@@ -51,14 +51,17 @@
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json && node scripts/add-extensions.mjs && cp src/scootch.css dist/scootch.css",
+    "demo": "vite --config demo/vite.config.js",
     "test": "node --test test/*.test.mjs",
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
   }
 }

@@ -1,4 +1,6 @@
-# Scootch
+# Scootch Malt
+
+A fork of [Scootch](https://github.com/saniaio/scootch) with one added feature: a Figma-style Layers panel (⇧L). Everything below is the upstream documentation, plus the Layers notes and the demo.
 
 A dev-only inspector for any React app. Its bar sits at the bottom of the page: click an element and see, in sections that fold away:
 
@@ -18,6 +20,7 @@ The bar has three groups, with a short line between each. On the left, the panel
 
 In the middle, the views: how the panel and page are shown. (Light or dark is in Settings, or ⇧T.)
 
+- **Layers (⇧L):** the page's DOM as a tree over the left edge, as in Figma's layers panel. Click a row to pick its element on the page; the tree opens to whatever is selected, whether it was picked on the page or in the tree, and scrolls to it. Hover a row to outline its element on the page. It is read-only: it does not rename, reorder or hide anything.
 - **Rulers (⇧R):** rulers on the top and left edges, like Figma. They push the page in rather than cover it (sticky elements move down to clear the top ruler). Drag a guide out of a ruler, drag it to move it (it snaps to the selected element's edges and centre), or drag it back onto the ruler to remove it. Double-click the corner to clear them all.
 - **Dock (⇧D):** the panel sits beside the page at full height, like the browser's inspect panel, so nothing is hidden under it. Drag its left edge to resize it. Docked, the page lays out as it would in a window as narrow as the page: the width conditions in its stylesheets' `@media` rules move up by the dock's width, and go back when you undock or close Scootch. `vw` and `vh` units, and `matchMedia()` in your own scripts, still see the whole window. Floating, drag the panel by its top: its home on the right edge shows while you drag, and it snaps back there when dropped near it. The bottom bar can be dragged too, and goes home to the bottom centre the same way.
 
@@ -37,6 +40,17 @@ npm install -D scootch
 ```
 
 Needs React 18 or 19. Everything else it uses comes with it.
+
+## Demo
+
+The repo has a small app in `demo/` to try the inspector on: a dense shipments console with its own tokens. It is not part of the package.
+
+```bash
+npm install
+npm run demo
+```
+
+Then open http://localhost:5199. Press ⇧L for the layers panel.
 
 ## With an AI agent
 
