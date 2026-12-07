@@ -26,9 +26,11 @@ import { configure } from './tokens'
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CommentBox, Markers, Sketches, anchorFor, elementFor, mcpRunning, sendToWebhook, setNotesApi, toRelative, useFrame, useNotes } from './Notes'
 import SettingsPage, { UnitsContext, cleanSettings, useBlockHovers, useWiggle } from './Settings'
-import { ALargeSmall, ColorPicker, Gear, Moon, MousePointer, Sun, AnchorGrid, ArrowCounterClockwise, ArrowDown, ArrowUp, ArrowLeftRight, ArrowRight, Bold, Button, CaretDown, Columns, GapHorizontal, GapVertical, JustifyAround, JustifyBetween, JustifyPacked, LineDashed, LineDotted, LineSolid, CornerRadius, Layers as LayersIcon, Minus, NumberField, Rows, SidePicker, WrapText, LetterSpacing, LineHeight, List, PanelRight, PencilSimple, Plus, RulerCorner, SegmentedControl, ScrollArea, Select, Slider, Switch, Textarea, TokenField, Type, X, BoxModel as LibraryBoxModel, NoteList } from './system/index'
+import { ALargeSmall, ColorPicker, Gear, Moon, MousePointer, Sun, AnchorGrid, ArrowCounterClockwise, ArrowDown, ArrowUp, ArrowLeftRight, ArrowRight, Bold, Button, CaretDown, Columns, GapHorizontal, GapVertical, JustifyAround, JustifyBetween, JustifyPacked, LineDashed, LineDotted, LineSolid, CornerRadius, Minus, NumberField, Rows, SidePicker, WrapText, LetterSpacing, LineHeight, List, PanelRight, PencilSimple, Plus, RulerCorner, SegmentedControl, ScrollArea, Select, Slider, Switch, Textarea, TokenField, Type, X, BoxModel as LibraryBoxModel, NoteList } from './system/index'
 import Rulers, { RULER_SIZE } from './Rulers'
-import Layers from './Layers'
+import Layers from './fork/Layers'
+import { LayersIcon } from './fork/icons'
+import { usePersisted } from './fork/persist'
 import {
   colourTokens,
   componentPath,
@@ -1338,26 +1340,6 @@ function useMovableBar(dockRight = 0) {
     home: dragging ? { near: near(pos), width: size().w, height: size().h } : null,
     handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onClickCapture },
   }
-}
-
-// A setting remembered in this browser
-function usePersisted(key, initial) {
-  const [value, setValue] = useState(initial)
-  useEffect(() => {
-    // Nothing saved (or storage blocked): keep the default
-    const saved = store.get(key, undefined)
-    if (saved !== undefined) setValue(saved)
-  }, [key])
-  const set = useCallback(
-    (next) =>
-      setValue((v) => {
-        const value = typeof next === 'function' ? next(v) : next
-        store.set(key, value)
-        return value
-      }),
-    [key],
-  )
-  return [value, set]
 }
 
 // Docked, the panel takes the right edge at full height and the page narrows beside it.

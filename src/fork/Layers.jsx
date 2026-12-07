@@ -5,9 +5,10 @@
 // row), and outlines a layer on the page while its row is hovered. It is read-only: picking a row selects
 // the element, the same as clicking it on the page, so the panel on the right shows its values.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CaretDown, Frame, Image as ImageIcon, SquareDot, Type, X } from './system/index'
-import { hasOwnText } from './inspect'
-import { useFrame } from './Notes'
+import { CaretDown, Type, X } from '../system/index'
+import { FrameIcon, ImageIcon, VectorIcon } from './icons'
+import { hasOwnText } from '../inspect'
+import { useFrame } from '../Notes'
 
 // Scootch's own nodes (the panel, its popups) are not part of the page's tree
 const isOwn = (n) => !!n?.closest?.('[data-scootch], .sc-ui-positioner')
@@ -22,9 +23,9 @@ const kidsOf = (el) => [...el.children].filter((k) => !isOwn(k) && !HIDDEN.has(k
 const MEDIA = new Set(['IMG', 'PICTURE', 'VIDEO', 'CANVAS', 'IFRAME', 'OBJECT', 'EMBED'])
 const iconFor = (el, kids) => {
   if (MEDIA.has(el.tagName)) return ImageIcon
-  if (el.tagName.toLowerCase() === 'svg') return SquareDot
+  if (el.tagName.toLowerCase() === 'svg') return VectorIcon
   if (!kids && hasOwnText(el)) return Type
-  return Frame
+  return FrameIcon
 }
 const IconFor = ({ el, kids }) => {
   const Icon = iconFor(el, kids)

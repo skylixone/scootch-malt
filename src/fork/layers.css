@@ -1,0 +1,163 @@
+/* ---------- Layers: the page's DOM as a tree over the left edge (Layers.jsx) ---------- */
+
+.sc-layers {
+  --sc-edge: var(--sc-space-8);
+  position: fixed;
+  top: var(--sc-edge);
+  left: var(--sc-edge);
+  z-index: 2147483001;
+  display: flex;
+  flex-direction: column;
+  width: min(280px, calc(100vw - var(--sc-space-32)));
+  bottom: var(--sc-edge);
+  border-radius: var(--sc-radius-12);
+  background: var(--sc-surface);
+  color: var(--sc-primary);
+  box-shadow: var(--sc-shadow-4);
+  overflow: hidden;
+}
+
+.sc-layers[data-rulers] {
+  top: calc(var(--sc-space-20) + var(--sc-edge));
+  left: calc(var(--sc-space-20) + var(--sc-edge));
+}
+
+.sc-layers-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sc-space-8);
+  padding: var(--sc-space-4) var(--sc-space-4) var(--sc-space-4) var(--sc-space-12);
+  border-bottom: var(--sc-border-width) solid var(--sc-grey-8);
+}
+
+.sc-layers-title {
+  font: var(--sc-text-label);
+  color: var(--sc-primary);
+}
+
+.sc-layers-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--sc-space-4) var(--sc-space-4) var(--sc-space-20);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sc-grey-20) transparent;
+}
+
+.sc-layers-scroll::-webkit-scrollbar {
+  width: var(--sc-space-8);
+  height: var(--sc-space-8);
+}
+
+.sc-layers-scroll::-webkit-scrollbar-thumb {
+  border: var(--sc-space-2) solid transparent;
+  border-radius: var(--sc-radius-full);
+  background: var(--sc-grey-20);
+  background-clip: content-box;
+}
+
+.sc-layer {
+  display: flex;
+  align-items: center;
+  gap: var(--sc-space-4);
+  height: var(--sc-size-control-s);
+  padding-right: var(--sc-space-6);
+  border-radius: var(--sc-radius-4);
+  color: var(--sc-primary);
+  cursor: default;
+  user-select: none;
+}
+
+.sc-layer:hover {
+  background: var(--sc-grey-5);
+}
+
+.sc-layer[data-selected] {
+  background: color-mix(in oklab, var(--sc-accent) 12%, transparent);
+}
+
+.sc-layers[data-theme='dark'] .sc-layer[data-selected] {
+  background: color-mix(in oklab, var(--sc-accent-base) 22%, transparent);
+}
+
+.sc-layer[data-selected] .sc-layer-icon {
+  color: var(--sc-accent);
+}
+
+.sc-layer:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--sc-border-width) var(--sc-accent);
+}
+
+.sc-layer-caret {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--sc-size-icon-14);
+  height: var(--sc-size-icon-14);
+  border-radius: var(--sc-radius-4);
+  color: var(--sc-grey-40);
+  rotate: -90deg;
+  transition: rotate var(--sc-dur-micro) var(--sc-ease-out);
+}
+
+.sc-layer-caret[data-open] {
+  rotate: 0deg;
+}
+
+.sc-layer-caret[data-action] {
+  cursor: pointer;
+}
+
+.sc-layer-caret[data-action]:hover {
+  background: var(--sc-grey-12);
+  color: var(--sc-primary);
+}
+
+.sc-layer-icon {
+  flex: none;
+  color: var(--sc-grey-40);
+}
+
+.sc-layer:hover:not([data-selected]) .sc-layer-icon {
+  color: var(--sc-grey-60);
+}
+
+.sc-layers[data-theme='dark'] .sc-layer[data-selected] .sc-layer-icon {
+  color: var(--sc-accent-base);
+}
+
+.sc-layer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--sc-text-code);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc-layer-qualifier {
+  color: var(--sc-grey-40);
+}
+
+.sc-layer-preview {
+  margin-left: var(--sc-space-6);
+  color: var(--sc-grey-40);
+  font-family: var(--sc-font-primary);
+  font-size: 11px;
+  font-weight: var(--sc-weight-regular);
+}
+
+.sc-layer-outline {
+  position: fixed;
+  z-index: 2147482999;
+  pointer-events: none;
+  outline: var(--sc-border-width) solid var(--sc-accent);
+}
+
+.sc-layers[data-theme='dark'] .sc-layer-outline {
+  outline-color: var(--sc-accent-base);
+}
