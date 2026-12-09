@@ -168,6 +168,7 @@ test('the demo switch flips the attribute and the input styles', async ({ page, 
 
 test('unset, raw, token, locked, invalid and disabled states are exposed', async ({ page, request }) => {
   await open(page, request, '/inputs-states')
+  const original = await page.locator('h1.text-display').evaluate((el) => getComputedStyle(el).width)
 
   // Unset: a zero from no declaration is editable and named "not set"
   const margin = page.getByRole('spinbutton', { name: 'margin top' })
@@ -209,6 +210,11 @@ test('unset, raw, token, locked, invalid and disabled states are exposed', async
   // Disabled: the empty comment's save button is a real disabled action
   const save = page.getByRole('button', { name: 'Save note' })
   await expect(save).toBeDisabled()
+
+  // Reset removes the changed state and restores the page
+  await page.getByRole('button', { name: 'Reset Spacing' }).click()
+  await expect(widthField(page)).not.toHaveAttribute('data-changed', 'true')
+  await expect(page.locator('h1.text-display')).toHaveCSS('width', original)
 })
 
 test('focus is visible, keyboard edits, Escape cancels and select-all works', async ({ page, request }) => {
