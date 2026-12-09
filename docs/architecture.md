@@ -35,6 +35,17 @@ Fork code lives in `src/fork/`. `Scootch.jsx` imports it and passes state down. 
 
 Any feature that hides or moves the panel must keep these values consistent. A hidden docked panel must not leave page margin behind.
 
+## The panel fold
+
+The side-panel layout and the Layers overlay fold into their heading (`src/fork/useCollapsedPanel.js`). The body stays mounted under `hidden`, so comments, the open tab and the tree's expansion survive.
+
+- The fold is remembered per panel: `scootch-panel-collapsed` and `scootch-layers-collapsed`.
+- The bar layout and the embedded panel pass `enabled = false`: they do not fold, but the saved state is kept.
+- A folded docked panel is not docked: `isDocked` is false, so `shiftDock` is 0, `shiftMedia(0)` runs, `DockHandle` is gone and the page margin is 0. The `docked` setting stays true, so unfolding docks again at the stored width.
+- A folded floating panel keeps its top and left. A folded docked panel returns to the CSS top-right spot and the floating width.
+
+The inspector's body is a `.sc-panel-body` wrapper with `display: contents`. It adds no box while shown, so the panel's existing flex layout is unchanged.
+
 ## Layers
 
 `src/fork/Layers.jsx` renders the page DOM as a tree.
