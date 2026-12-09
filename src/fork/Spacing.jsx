@@ -4,7 +4,7 @@
 // (margin, padding, content) and its token menu, and adds the value-entry state layer:
 // spinbutton semantics, provenance, inline validation and a 24 px hit area. The old custom Tab handler
 // is gone: it skipped the token buttons, so the menu could not be reached by keyboard.
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import DropdownMenu from '../system/DropdownMenu'
 import { SquareDot } from '../system/icons'
 import { ProvenanceMark } from './TokenField'
@@ -41,6 +41,7 @@ const provOf = (value, tone) => {
 }
 
 export function SpaceValue({ value, label, min = 0, wide = false, scale = SPACE_SCALE, onChange }) {
+  const uid = useId().replace(/:/g, '')
   const [draft, setDraft] = useState(null)
   const [error, setError] = useState(null)
   const draftRef = useRef(null)
@@ -49,6 +50,7 @@ export function SpaceValue({ value, label, min = 0, wide = false, scale = SPACE_
   const input = useRef(null)
   const tone = toneOf(value, scale)
   const prov = provOf(value, tone)
+  const provLabel = prov === 'unset' ? 'not set' : prov === 'token' ? `token ${value.token ?? tokenFor(value.value, scale)?.name ?? ''}`.trim() : prov === 'matches' ? 'matches a token' : prov
   const changed = !!value.changed
   const changedFrom = value.changedFrom
   const desc = [
@@ -61,8 +63,8 @@ export function SpaceValue({ value, label, min = 0, wide = false, scale = SPACE_
   ]
     .filter(Boolean)
     .join(' ') || null
-  const descId = `sc-space-desc-${label.replace(/\s+/g, '-')}`
-  const errorId = `sc-space-error-${label.replace(/\s+/g, '-')}`
+  const descId = `sc-space-desc-${uid}`
+  const errorId = `sc-space-error-${uid}`
 
   const setDraftBoth = (v) => {
     draftRef.current = v
@@ -107,7 +109,7 @@ export function SpaceValue({ value, label, min = 0, wide = false, scale = SPACE_
       data-wide={wide || undefined}
       data-changed={changed || undefined}
       data-invalid={error || undefined}
-      title={TITLE[tone](value, scale)}
+      title={prov === 'unset' ? 'Not set' : prov === 'computed' ? `Computed: ${value.value}px` : prov === 'inherited' ? `Inherited: ${value.value}px` : TITLE[tone](value, scale)}
     >
       <ProvenanceMark kind={prov} />
       <input
@@ -118,7 +120,7 @@ export function SpaceValue({ value, label, min = 0, wide = false, scale = SPACE_
         role="spinbutton"
         aria-valuenow={value.value}
         aria-valuemin={min !== null ? min : undefined}
-        aria-valuetext={`${value.value} pixels, ${prov === 'unset' ? 'not set' : prov}`}
+        aria-valuetext={`${value.value} pixels, ${provLabel}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={[desc ? descId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined}
         value={draft ?? String(value.value)}

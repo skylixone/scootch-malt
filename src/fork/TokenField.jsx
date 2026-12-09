@@ -272,6 +272,7 @@ export default function TokenField({
   const typeable = !disabled && !!onType && value !== null && value !== undefined
   const prov = provenance ?? (disabled ? 'locked' : fromTone(tone))
   const provInfo = PROVENANCE[prov] ?? PROVENANCE.raw
+  const provText = prov === 'token' && current ? `token ${current}` : prov === 'matches' && current ? `matches ${current}` : provInfo.label
   const clamp = (n) => (min !== null ? Math.max(min, n) : n)
 
   const shown = draft ?? display ?? (Number.isFinite(value) ? String(Math.round(value * 1000) / 1000) : '')
@@ -280,11 +281,11 @@ export default function TokenField({
     [
       description,
       prov === 'locked' ? (lockedReason ?? 'Locked by a type style. Detach the style to edit it.') : null,
-      prov === 'computed' ? 'Not declared here; computed by the browser. Editing sets an inline value.' : null,
-      prov === 'inherited' ? 'Inherited from an ancestor.' : null,
-      prov === 'unset' ? 'No value is declared here.' : null,
-      prov === 'token' ? `Uses ${current}.` : null,
-      prov === 'matches' ? `Typed in, but equal to ${current}. Pick the token to link it.` : null,
+      !description && prov === 'computed' ? 'Not declared here; computed by the browser. Editing sets an inline value.' : null,
+      !description && prov === 'inherited' ? 'Inherited from an ancestor.' : null,
+      !description && prov === 'unset' ? 'No value is declared here.' : null,
+      !description && prov === 'token' ? `Uses ${current}.` : null,
+      !description && prov === 'matches' ? `Typed in, but equal to ${current}. Pick the token to link it.` : null,
       changedText,
     ]
       .filter(Boolean)
@@ -425,7 +426,7 @@ export default function TokenField({
           aria-valuenow={value}
           aria-valuemin={min !== null ? min : undefined}
           aria-valuemax={max !== null ? max : undefined}
-          aria-valuetext={`${shown}${unit ? ` ${unit}` : ''}, ${provInfo.label}`}
+          aria-valuetext={`${shown}${unit ? ` ${unit}` : ''}, ${provText}`}
           aria-invalid={error ? true : undefined}
           inputMode="decimal"
           value={shown}
