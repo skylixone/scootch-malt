@@ -3,7 +3,7 @@
 This directory holds the before/after matrix for the value-entry audit. The audit itself is at [docs/audits/2026-12-09-inputs.md](../../audits/2026-12-09-inputs.md).
 
 - `before/` is the demo-only visual snapshot (`?inputs=before`). It flips the same state set back to the 9b8026e representation.
-- `before/evidence/` is the original audit evidence captured on `main` (9b8026e) before any change: computed colours, focus, the token popup, forced colours, 200% and docked 320.
+- `before/evidence/` is the original audit evidence captured on `main` (9b8026e) before any change: computed colours, focus, the token popup, forced colours and docked 320.
 - `after/` is the branch at 1440 x 900, 1024 x 768, light and dark, with the same states.
 - The demo switch is temporary and is removed after review. Structural before screenshots (labels, hint, save button) come from `before/evidence/`; the switch is visual only.
 
