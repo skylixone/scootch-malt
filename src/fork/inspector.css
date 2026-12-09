@@ -1,0 +1,32 @@
+/* ---------- Inspector: the side panel folded into its bar (useCollapsedPanel.js) ---------- */
+
+/* The body wrapper keeps the panel's flex column while it shows: display: contents puts its children
+   back in the panel's layout. hidden then takes the whole body out of the layout without unmounting it,
+   so a comment being typed, the open tab and the tree's scroll all survive a fold. */
+.sc-panel-body {
+  display: contents;
+}
+
+.sc-panel-body[hidden] {
+  display: none;
+}
+
+/* Folded, the panel is its bar and not the full column height. A docked fold has already dropped the
+   dock, so the panel is a floating bar at the top right again. */
+.sc-panel[data-collapsed] {
+  bottom: auto;
+}
+
+.sc-panel[data-collapsed] > .sc-bar {
+  border-bottom: 0;
+}
+
+/* The chevron points up to fold and down to unfold */
+.sc-panel .sc-collapse-caret {
+  rotate: 180deg;
+  transition: rotate var(--sc-dur-micro) var(--sc-ease-out);
+}
+
+.sc-panel[data-collapsed] .sc-collapse-caret {
+  rotate: 0deg;
+}

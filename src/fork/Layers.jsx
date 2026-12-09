@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CaretDown, Type, X } from '../system/index'
 import { FrameIcon, ImageIcon, VectorIcon } from './icons'
+import { useCollapsedPanel } from './useCollapsedPanel'
 import { hasOwnText } from '../inspect'
 import { useFrame } from '../Notes'
 
@@ -65,6 +66,7 @@ export default function Layers({ open = true, selected, onSelect, onClose, ruler
   const [hovered, setHovered] = useState(null)
   const scrollRef = useRef(null)
   const revealRef = useRef(null) // the element to bring into view after the next render
+  const fold = useCollapsedPanel('scootch-layers-collapsed')
 
   // The page changes under the panel (a route, a state, a list): read it again, once a frame
   useEffect(() => {
@@ -193,15 +195,34 @@ export default function Layers({ open = true, selected, onSelect, onClose, ruler
   if (!open) return null
 
   return (
-    <aside data-scootch data-theme={theme} data-rulers={rulers || undefined} className="sc-layers sc-text">
-      <header className="sc-layers-head">
+    <aside data-scootch data-theme={theme} data-rulers={rulers || undefined} data-collapsed={fold.collapsed || undefined} className="sc-layers sc-text">
+      <header className="sc-layers-head" onDoubleClick={fold.onDoubleClick}>
         <span className="sc-layers-title">Layers</span>
-        <button className="sc-icon" title="Close layers (⇧L)" aria-label="Close layers" onClick={onClose}>
-          <X size={16} />
-        </button>
+        <span className="sc-layers-head-tools">
+          <button
+            ref={fold.buttonRef}
+            className="sc-icon sc-layers-collapse"
+            title={fold.collapsed ? 'Expand layers' : 'Collapse layers'}
+            aria-label={fold.collapsed ? 'Expand layers' : 'Collapse layers'}
+            aria-expanded={!fold.collapsed}
+            aria-controls="sc-layers-tree"
+            onClick={fold.toggle}
+            onDoubleClick={(e) => e.stopPropagation()}
+          >
+            <CaretDown size={16} className="sc-collapse-caret" />
+          </button>
+          <button className="sc-icon" title="Close layers (⇧L)" aria-label="Close layers" onClick={onClose} onDoubleClick={(e) => e.stopPropagation()}>
+            <X size={16} />
+          </button>
+        </span>
       </header>
       <div
-        ref={scrollRef}
+        ref={(el) => {
+          scrollRef.current = el
+          fold.bodyRef.current = el
+        }}
+        id="sc-layers-tree"
+        hidden={fold.collapsed || undefined}
         className="sc-layers-scroll"
         role="tree"
         aria-label="Page layers"

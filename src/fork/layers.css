@@ -30,11 +30,43 @@
   gap: var(--sc-space-8);
   padding: var(--sc-space-4) var(--sc-space-4) var(--sc-space-4) var(--sc-space-12);
   border-bottom: var(--sc-border-width) solid var(--sc-grey-8);
+  user-select: none;
 }
 
 .sc-layers-title {
   font: var(--sc-text-label);
   color: var(--sc-primary);
+}
+
+/* The fold and close buttons, together at the right of the header */
+.sc-layers-head-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sc-space-2);
+}
+
+/* The chevron points up to fold and down to unfold */
+.sc-layers .sc-collapse-caret {
+  rotate: 180deg;
+  transition: rotate var(--sc-dur-micro) var(--sc-ease-out);
+}
+
+.sc-layers[data-collapsed] .sc-collapse-caret {
+  rotate: 0deg;
+}
+
+/* Folded, the panel is just its header, in the same spot: the tree under it stays mounted but hidden */
+.sc-layers[data-collapsed] {
+  bottom: auto;
+}
+
+.sc-layers[data-collapsed] .sc-layers-head {
+  border-bottom: 0;
+}
+
+.sc-layers-scroll[hidden] {
+  display: none;
 }
 
 .sc-layers-scroll {
