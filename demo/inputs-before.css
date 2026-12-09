@@ -1,0 +1,223 @@
+/* Temporary demo snapshot of the value-entry controls as they were on main (9b8026e).
+   Scoped under html[data-inputs='before']; remove with the switch after review.
+   The rules are deliberately explicit: they restore the computed values captured in
+   docs/audits/2026-12-09-inputs.md, not the upstream token names, so a later theme change
+   cannot make the before side quietly better. */
+
+html[data-inputs='before'] .sc-ui-token-field {
+  gap: var(--sc-space-8);
+  padding: var(--sc-space-0) var(--sc-space-8);
+  border: 0;
+  background: var(--sc-grey-5);
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-token-field[data-provenance='token'] {
+  color: var(--sc-token-used);
+}
+
+html[data-inputs='before'] .sc-ui-token-field[data-provenance='matches'] {
+  color: var(--sc-token-raw);
+}
+
+html[data-inputs='before'] .sc-ui-token-field[data-provenance='raw'] {
+  color: var(--sc-primary);
+}
+
+html[data-inputs='before'] .sc-ui-token-field[data-provenance='computed'],
+html[data-inputs='before'] .sc-ui-token-field[data-provenance='inherited'],
+html[data-inputs='before'] .sc-ui-token-field[data-provenance='unset'] {
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-token-field[data-provenance='locked'],
+html[data-inputs='before'] .sc-ui-token-field[data-provenance='locked']:hover {
+  border: 0;
+  background: var(--sc-grey-5);
+  color: var(--sc-grey-20);
+}
+
+html[data-inputs='before'] .sc-ui-token-field[data-invalid],
+html[data-inputs='before'] .sc-ui-token-field[data-invalid]:hover {
+  border: 0;
+  background: var(--sc-grey-5);
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-token-field[data-changed] {
+  border-left-width: 0;
+}
+
+html[data-inputs='before'] .sc-prov,
+html[data-inputs='before'] .sc-changed,
+html[data-inputs='before'] .sc-input-error {
+  display: none !important;
+}
+
+html[data-inputs='before'] .sc-ui-token-field:has(> .sc-ui-token-input:focus-visible) {
+  outline: none;
+}
+
+html[data-inputs='before'] .sc-ui-token-field:focus-within {
+  box-shadow: inset 0 0 0 var(--sc-border-width) var(--sc-accent);
+}
+
+html[data-inputs='before'] .sc-ui-token-field:hover {
+  background: var(--sc-fill-hover);
+}
+
+html[data-inputs='before'] .sc-ui-token-lead,
+html[data-inputs='before'] .sc-ui-token-unit {
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-token-field[data-provenance='locked'] .sc-ui-token-lead {
+  color: var(--sc-grey-20);
+}
+
+html[data-inputs='before'] .sc-ui-token-input,
+html[data-inputs='before'] .sc-ui-token-text {
+  height: var(--sc-space-16);
+}
+
+html[data-inputs='before'] .sc-ui-token-end {
+  gap: var(--sc-space-4);
+}
+
+html[data-inputs='before'] .sc-ui-token-button,
+html[data-inputs='before'] .sc-ui-token-unit-pick {
+  width: auto;
+  min-width: 0;
+  height: var(--sc-space-20);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+html[data-inputs='before'] .sc-ui-token-button:focus-visible,
+html[data-inputs='before'] .sc-ui-token-unit-pick:focus-visible,
+html[data-inputs='before'] .sc-ui-token-text:focus-visible {
+  outline: none;
+}
+
+html[data-inputs='before'] .sc-ui-space-value {
+  gap: 0;
+  padding: var(--sc-space-0) var(--sc-space-6);
+  border: 0;
+  background: transparent;
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-space-value[data-provenance='token'] {
+  color: var(--sc-token-used);
+}
+
+html[data-inputs='before'] .sc-ui-space-value[data-provenance='matches'] {
+  color: var(--sc-token-raw);
+}
+
+html[data-inputs='before'] .sc-ui-space-value[data-provenance='raw'][data-tone] {
+  color: var(--sc-primary);
+}
+
+html[data-inputs='before'] .sc-ui-space-value[data-provenance='unset'][data-tone] {
+  color: var(--sc-grey-20);
+}
+
+html[data-inputs='before'] .sc-ui-space-value[data-provenance='unset'][data-tone]:is(:hover, :focus-within) {
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-space-value[data-provenance='computed'][data-tone],
+html[data-inputs='before'] .sc-ui-space-value[data-provenance='inherited'][data-tone] {
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-space-value[data-invalid] {
+  border: 0;
+  background: transparent;
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-space-value:has(> .sc-ui-space-value-input:focus-visible) {
+  outline: none;
+}
+
+html[data-inputs='before'] .sc-ui-box .sc-ui-space-value:is(:hover, :focus-within) {
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-inputs='before'] .sc-ui-space-value-input {
+  height: auto;
+  padding: 0;
+}
+
+html[data-inputs='before'] .sc-ui-space-token {
+  right: var(--sc-space-2);
+  width: var(--sc-space-16);
+  height: var(--sc-space-16);
+  opacity: 0;
+}
+
+html[data-inputs='before'] .sc-ui-space-value:is(:hover, :focus-within) .sc-ui-space-token,
+html[data-inputs='before'] .sc-ui-space-token[data-popup-open] {
+  opacity: 1;
+}
+
+html[data-inputs='before'] .sc-ui-box-label,
+html[data-inputs='before'] .sc-ui-box-content {
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-number-group:has(input:focus-visible) {
+  outline: none;
+}
+
+html[data-inputs='before'] .sc-ui-comment-composer {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+html[data-inputs='before'] .sc-ui-comment-composer .sc-ui-field-label,
+html[data-inputs='before'] .sc-ui-comment-composer .sc-ui-field-description,
+html[data-inputs='before'] .sc-ui-comment-actions,
+html[data-inputs='before'] .sc-ui-field-error {
+  display: none;
+}
+
+html[data-inputs='before'] .sc-ui-comment-composer .sc-ui-textarea {
+  border: 0;
+  background: var(--sc-grey-5);
+  color: var(--sc-primary);
+}
+
+html[data-inputs='before'] .sc-ui-comment-composer .sc-ui-textarea::placeholder {
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-comment-composer .sc-ui-textarea:focus,
+html[data-inputs='before'] .sc-ui-comment-composer .sc-ui-textarea:focus-visible {
+  outline: none;
+  background: var(--sc-grey-8);
+  box-shadow: none;
+}
+
+html[data-inputs='before'] .sc-ui-token-list {
+  border: 0;
+  background: var(--sc-surface-raised);
+}
+
+html[data-inputs='before'] .sc-ui-token-search::placeholder {
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-token-search:focus-visible {
+  outline: none;
+}
+
+html[data-inputs='before'] .sc-ui-token-item {
+  min-height: 0;
+  padding: var(--sc-space-0) var(--sc-space-6);
+}

@@ -1,0 +1,788 @@
+/* Fork value-entry layer. Upstream CSS is untouched: this file is joined after it by scripts/build-css.mjs. */
+/* The palette is per panel theme. Values were measured against the rendered field surface, not the raw tokens. */
+
+.sc-panel,
+.sc-specimen,
+.sc-ui-token-field,
+.sc-ui-space-value,
+.sc-ui-comment,
+.sc-ui-positioner {
+  --sc-input-text: #111111;
+  --sc-input-muted: #5b636c;
+  --sc-input-faint: #6f7781;
+  --sc-input-surface: #ffffff;
+  --sc-input-field: #f7f8f9;
+  --sc-input-field-hover: #eceff2;
+  --sc-input-border: #7a828b;
+  --sc-input-border-soft: #aeb5bd;
+  --sc-input-token: #6d28d9;
+  --sc-input-match: #92400e;
+  --sc-input-computed: #4b5563;
+  --sc-input-inherited: #4b5563;
+  --sc-input-unset: #5b636c;
+  --sc-input-locked: #4b5563;
+  --sc-input-invalid: #b42318;
+  --sc-input-invalid-bg: #fef3f2;
+  --sc-input-invalid-border: #b42318;
+  --sc-input-focus: #2222ff;
+  --sc-input-changed: #92400e;
+}
+
+html[data-scootch-theme='light'] .sc-ui-positioner {
+  color-scheme: light;
+  --sc-background: oklch(1 0 0);
+  --sc-surface: oklch(1 0 0);
+  --sc-surface-raised: oklch(1 0 0);
+  --sc-primary: #111111;
+  --sc-grey-5: #f2f4f6;
+  --sc-grey-8: #e9ecef;
+  --sc-grey-12: #dfe3e7;
+  --sc-grey-20: #cacfd5;
+  --sc-grey-40: #969ea7;
+  --sc-grey-60: #656d76;
+  --sc-fill-hover: var(--sc-grey-8);
+  --sc-shadow-color: rgb(150 158 167);
+  --sc-shadow-ring: var(--sc-grey-8);
+}
+
+.sc-panel[data-theme='dark'],
+.sc-specimen[data-theme='dark'],
+[data-theme='dark'] .sc-ui-token-field,
+[data-theme='dark'] .sc-ui-space-value,
+[data-theme='dark'] .sc-ui-comment,
+html[data-scootch-theme='dark'] .sc-ui-positioner {
+  color-scheme: dark;
+  --sc-background: oklch(0 0 0);
+  --sc-surface: oklch(0.18 0 0);
+  --sc-surface-raised: oklch(0.205 0 0);
+  --sc-primary: #dcdcdc;
+  --sc-grey-5: color-mix(in oklab, var(--sc-primary) 14%, var(--sc-surface));
+  --sc-grey-8: color-mix(in oklab, var(--sc-primary) 18%, var(--sc-surface));
+  --sc-grey-12: color-mix(in oklab, var(--sc-primary) 23%, var(--sc-surface));
+  --sc-grey-20: color-mix(in oklab, var(--sc-primary) 30%, var(--sc-surface));
+  --sc-grey-40: color-mix(in oklab, var(--sc-primary) 62%, var(--sc-surface));
+  --sc-grey-60: color-mix(in oklab, var(--sc-primary) 76%, var(--sc-surface));
+  --sc-fill-hover: var(--sc-grey-12);
+  --sc-shadow-color: #000000;
+  --sc-shadow-ring: var(--sc-grey-8);
+  --sc-input-text: #e8e8e8;
+  --sc-input-muted: #b8b8b8;
+  --sc-input-faint: #a3a3a3;
+  --sc-input-surface: #2e2e2e;
+  --sc-input-field: #292929;
+  --sc-input-field-hover: #343434;
+  --sc-input-border: #7c8590;
+  --sc-input-border-soft: #555b61;
+  --sc-input-token: #c4a7ff;
+  --sc-input-match: #fbbf24;
+  --sc-input-computed: #c9c9c9;
+  --sc-input-inherited: #c9c9c9;
+  --sc-input-unset: #b8b8b8;
+  --sc-input-locked: #c9c9c9;
+  --sc-input-invalid: #ffb4ab;
+  --sc-input-invalid-bg: #3b1f1f;
+  --sc-input-invalid-border: #ffb4ab;
+  --sc-input-focus: #9ec1ff;
+  --sc-input-changed: #fbbf24;
+}
+
+.sc-ui-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---- The field: a control with a boundary, not a grey rectangle ---- */
+
+.sc-ui-token-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-space-4);
+  min-width: 0;
+  height: var(--sc-control-height);
+  padding: var(--sc-space-0) var(--sc-space-6);
+  border: var(--sc-border-width) solid var(--sc-input-border);
+  border-radius: var(--sc-radius-6);
+  background: var(--sc-input-field);
+  color: var(--sc-input-text);
+  font: var(--sc-text-label);
+  transition:
+    background var(--sc-dur-micro) var(--sc-ease-out),
+    border-color var(--sc-dur-micro) var(--sc-ease-out);
+}
+
+.sc-ui-token-field:hover {
+  background: var(--sc-input-field-hover);
+  border-color: var(--sc-input-border-strong, var(--sc-input-muted));
+}
+
+.sc-ui-token-field:focus-within {
+  box-shadow: none;
+}
+
+.sc-ui-token-field:has(> .sc-ui-token-input:focus-visible) {
+  outline: 2px solid var(--sc-input-focus);
+  outline-offset: 1px;
+}
+
+.sc-ui-token-field[data-provenance='token'] {
+  color: var(--sc-input-token);
+}
+
+.sc-ui-token-field[data-provenance='matches'] {
+  color: var(--sc-input-match);
+}
+
+.sc-ui-token-field[data-provenance='computed'],
+.sc-ui-token-field[data-provenance='inherited'] {
+  color: var(--sc-input-computed);
+}
+
+.sc-ui-token-field[data-provenance='unset'] {
+  color: var(--sc-input-unset);
+}
+
+.sc-ui-token-field[data-provenance='locked'],
+.sc-ui-token-field[data-provenance='locked']:hover {
+  color: var(--sc-input-locked);
+  border-style: dashed;
+  border-color: var(--sc-input-border);
+  background: var(--sc-input-field);
+}
+
+.sc-ui-token-field[data-provenance='locked'] .sc-ui-token-input,
+.sc-ui-token-field[data-provenance='locked'] .sc-ui-token-text {
+  cursor: default;
+}
+
+.sc-ui-token-field[data-provenance='locked'] .sc-ui-token-lead,
+.sc-ui-token-field[data-provenance='locked'] .sc-ui-token-unit {
+  color: var(--sc-input-locked);
+}
+
+.sc-ui-token-field[data-invalid],
+.sc-ui-token-field[data-invalid]:hover {
+  color: var(--sc-input-invalid);
+  border-color: var(--sc-input-invalid-border);
+  background: var(--sc-input-invalid-bg);
+}
+
+.sc-ui-token-field[data-changed] {
+  border-left-width: var(--sc-space-2);
+}
+
+.sc-ui-token-input,
+.sc-ui-token-text {
+  flex: 1;
+  min-width: 0;
+  height: var(--sc-size-control-s);
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-family: var(--sc-font-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+  cursor: ew-resize;
+}
+
+.sc-ui-token-text {
+  cursor: pointer;
+}
+
+.sc-ui-token-input:focus {
+  cursor: text;
+}
+
+.sc-ui-token-readonly {
+  cursor: default;
+  user-select: text;
+}
+
+.sc-ui-token-lead,
+.sc-ui-token-unit {
+  flex-shrink: 0;
+  color: var(--sc-input-muted);
+}
+
+.sc-ui-token-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sc-input-muted);
+  font: var(--sc-text-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc-ui-token-end {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sc-space-2);
+}
+
+.sc-ui-token-end:empty {
+  display: none;
+}
+
+.sc-prov {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--sc-space-12);
+  height: var(--sc-space-12);
+  color: var(--sc-input-muted);
+}
+
+.sc-prov > svg {
+  display: block;
+}
+
+[data-provenance='token'] .sc-prov {
+  color: var(--sc-input-token);
+}
+
+[data-provenance='matches'] .sc-prov {
+  color: var(--sc-input-match);
+}
+
+[data-provenance='computed'] .sc-prov,
+[data-provenance='inherited'] .sc-prov {
+  color: var(--sc-input-computed);
+}
+
+[data-provenance='unset'] .sc-prov {
+  color: var(--sc-input-unset);
+}
+
+[data-provenance='locked'] .sc-prov {
+  color: var(--sc-input-locked);
+}
+
+.sc-changed {
+  flex-shrink: 0;
+  width: var(--sc-space-6);
+  height: var(--sc-space-6);
+  border-radius: var(--sc-radius-full);
+  background: var(--sc-input-changed);
+}
+
+/* ---- 24 px targets without 24 px visual weight ---- */
+
+.sc-ui-token-button,
+.sc-ui-token-unit-pick,
+.sc-ui-token-view,
+.sc-ui-space-token {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--sc-size-control-s);
+  min-width: var(--sc-size-control-s);
+  height: var(--sc-size-control-s);
+  padding: var(--sc-space-0);
+  border: 0;
+  border-radius: var(--sc-radius-4);
+  background: transparent;
+  color: var(--sc-input-muted);
+  cursor: pointer;
+  transition:
+    background var(--sc-dur-micro) var(--sc-ease-out),
+    color var(--sc-dur-micro) var(--sc-ease-out);
+}
+
+.sc-ui-token-field .sc-ui-token-button,
+.sc-ui-token-field .sc-ui-token-unit-pick {
+  width: var(--sc-size-control-s);
+  height: var(--sc-size-control-s);
+  margin: 0;
+}
+
+.sc-ui-token-button:hover,
+.sc-ui-token-unit-pick:hover,
+.sc-ui-token-view:hover,
+.sc-ui-space-token:hover {
+  background: var(--sc-input-field-hover);
+  color: var(--sc-input-text);
+}
+
+.sc-ui-token-button:focus-visible,
+.sc-ui-token-unit-pick:focus-visible,
+.sc-ui-token-view:focus-visible,
+.sc-ui-space-token:focus-visible,
+.sc-ui-comment-save:focus-visible,
+.sc-ui-token-text:focus-visible {
+  outline: 2px solid var(--sc-input-focus);
+  outline-offset: 2px;
+}
+
+.sc-ui-token-field[data-provenance='locked'] .sc-ui-token-button {
+  color: var(--sc-input-muted);
+}
+
+/* Section headings, reset and the size-limit toggle are part of the value-entry path. */
+.sc-panel :is(.sc-fold, .sc-reset, .sc-icon):focus-visible {
+  outline: 2px solid var(--sc-input-focus);
+  outline-offset: 2px;
+  border-radius: var(--sc-radius-4);
+}
+
+/* ---- Spacing diagram ---- */
+
+.sc-ui-space-value {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-space-2);
+  width: var(--sc-space-64);
+  height: var(--sc-size-control-s);
+  padding: var(--sc-space-0) var(--sc-space-4);
+  border: var(--sc-border-width) solid transparent;
+  border-radius: var(--sc-radius-4);
+  color: var(--sc-input-text);
+  transition:
+    background var(--sc-dur-micro) var(--sc-ease-out),
+    border-color var(--sc-dur-micro) var(--sc-ease-out);
+}
+
+.sc-ui-space-value:hover,
+.sc-ui-box .sc-ui-space-value:hover {
+  border-color: var(--sc-input-border-soft);
+  background: var(--sc-input-field-hover);
+}
+
+.sc-ui-space-value:focus-within {
+  box-shadow: none;
+}
+
+.sc-ui-space-value:has(> .sc-ui-space-value-input:focus-visible) {
+  outline: 2px solid var(--sc-input-focus);
+  outline-offset: 1px;
+}
+
+.sc-ui-space-value[data-provenance='unset'][data-tone] {
+  color: var(--sc-input-unset);
+}
+
+.sc-ui-space-value[data-provenance='computed'][data-tone],
+.sc-ui-space-value[data-provenance='inherited'][data-tone] {
+  color: var(--sc-input-computed);
+}
+
+.sc-ui-space-value[data-provenance='token'][data-tone] {
+  color: var(--sc-input-token);
+}
+
+.sc-ui-space-value[data-provenance='matches'][data-tone] {
+  color: var(--sc-input-match);
+}
+
+.sc-ui-space-value[data-invalid] {
+  color: var(--sc-input-invalid);
+  border-color: var(--sc-input-invalid-border);
+  background: var(--sc-input-invalid-bg);
+}
+
+.sc-ui-space-value[data-changed] {
+  border-left-width: var(--sc-space-2);
+  border-left-color: var(--sc-input-changed);
+}
+
+.sc-ui-space-value-input {
+  width: 100%;
+  min-width: 0;
+  height: var(--sc-size-control-s);
+  padding: var(--sc-space-0) var(--sc-space-0) var(--sc-space-0) var(--sc-space-16);
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: var(--sc-text-code);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: text;
+}
+
+.sc-ui-space-value[data-wide] .sc-ui-space-value-input {
+  padding-left: var(--sc-space-0);
+}
+
+.sc-ui-space-value > .sc-prov {
+  position: absolute;
+  top: 50%;
+  left: var(--sc-space-4);
+  z-index: 1;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.sc-ui-box-margin {
+  grid-template-columns: var(--sc-space-64) minmax(0, 1fr) var(--sc-space-64);
+}
+
+.sc-ui-box-padding {
+  grid-template-columns: var(--sc-space-64) minmax(0, 1fr) var(--sc-space-64);
+}
+
+.sc-ui-box .sc-ui-space-value {
+  width: 100%;
+  max-width: var(--sc-space-64);
+}
+
+.sc-ui-box-padding .sc-ui-space-value {
+  max-width: var(--sc-space-64);
+}
+
+.sc-ui-box-side[data-side='top'],
+.sc-ui-box-side[data-side='bottom'] {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.sc-ui-box .sc-ui-space-value:is(:hover, :focus-within) {
+  background: var(--sc-input-field-hover);
+  box-shadow: none;
+}
+
+.sc-ui-box .sc-ui-space-value:has(> .sc-ui-space-value-input:focus-visible) {
+  background: var(--sc-input-field-hover);
+}
+
+.sc-ui-box .sc-ui-space-token {
+  position: absolute;
+  top: 50%;
+  right: var(--sc-space-0);
+  translate: 0 -50%;
+  opacity: 0.55;
+}
+
+.sc-ui-box .sc-ui-space-value:is(:hover, :focus-within) .sc-ui-space-token,
+.sc-ui-box .sc-ui-space-token[data-popup-open] {
+  opacity: 1;
+}
+
+.sc-ui-box-label {
+  color: var(--sc-input-muted);
+  font: var(--sc-text-xs);
+}
+
+.sc-ui-box-content {
+  color: var(--sc-input-muted);
+  border-color: var(--sc-input-border-soft);
+  padding: var(--sc-space-4);
+  font-size: 10px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* ---- NumberField (Display: grid columns and rows) ---- */
+
+.sc-ui-number-group:has(input:focus-visible) {
+  outline: 2px solid var(--sc-input-focus);
+  outline-offset: 1px;
+}
+
+.sc-ui-number-input:focus-visible {
+  outline: none;
+}
+
+/* ---- Comment composer ---- */
+
+.sc-ui-comment-composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-space-6);
+  padding: var(--sc-space-8);
+  border: var(--sc-border-width) solid var(--sc-input-border);
+  border-radius: var(--sc-radius-8);
+  background: var(--sc-input-field);
+}
+
+.sc-ui-comment-composer[data-invalid] {
+  border-color: var(--sc-input-invalid-border);
+  background: var(--sc-input-invalid-bg);
+}
+
+.sc-ui-comment-composer .sc-ui-field-label {
+  color: var(--sc-input-text);
+  font: var(--sc-text-label);
+}
+
+.sc-ui-comment-composer .sc-ui-field-description {
+  color: var(--sc-input-muted);
+  font: var(--sc-text-xs);
+}
+
+.sc-ui-comment-composer .sc-ui-textarea {
+  border: var(--sc-border-width) solid var(--sc-input-border);
+  background: var(--sc-input-surface);
+  color: var(--sc-input-text);
+  outline: none;
+}
+
+.sc-ui-comment-composer .sc-ui-textarea::placeholder {
+  color: var(--sc-input-muted);
+  opacity: 1;
+}
+
+.sc-ui-comment-composer .sc-ui-textarea:focus-visible {
+  outline: 2px solid var(--sc-input-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.sc-ui-comment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sc-space-8);
+  min-height: var(--sc-size-control-s);
+}
+
+.sc-ui-comment-status {
+  min-width: 0;
+  color: var(--sc-input-muted);
+  font: var(--sc-text-xs);
+}
+
+.sc-ui-comment-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: var(--sc-size-control-s);
+  min-height: var(--sc-size-control-s);
+  padding: var(--sc-space-0) var(--sc-space-8);
+  border: var(--sc-border-width) solid var(--sc-input-border);
+  border-radius: var(--sc-radius-4);
+  background: var(--sc-input-surface);
+  color: var(--sc-input-text);
+  font: var(--sc-text-label);
+  cursor: pointer;
+}
+
+.sc-ui-comment-save:hover:not(:disabled) {
+  background: var(--sc-input-field-hover);
+}
+
+.sc-ui-comment-save:disabled {
+  color: var(--sc-input-muted);
+  border-color: var(--sc-input-border-soft);
+  cursor: not-allowed;
+}
+
+.sc-ui-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sc-space-4);
+  color: var(--sc-input-invalid);
+  font: var(--sc-text-xs);
+}
+
+.sc-ui-field-error > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* The error is placed next to the field in the viewport; the field is never pushed out of its row */
+.sc-input-error {
+  position: fixed;
+  z-index: 2147483005;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sc-space-4);
+  width: 224px;
+  padding: var(--sc-space-6) var(--sc-space-8);
+  border: var(--sc-border-width) solid var(--sc-input-invalid-border);
+  border-radius: var(--sc-radius-6);
+  background: var(--sc-input-invalid-bg);
+  color: var(--sc-input-invalid);
+  box-shadow: var(--sc-shadow-3);
+  font: var(--sc-text-xs);
+}
+
+.sc-input-error > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ---- Token popup ---- */
+
+.sc-ui-token-list {
+  border: var(--sc-border-width) solid var(--sc-input-border);
+  background: var(--sc-input-surface);
+  color: var(--sc-input-text);
+}
+
+.sc-ui-token-search {
+  color: var(--sc-input-text);
+}
+
+.sc-ui-token-search::placeholder {
+  color: var(--sc-input-muted);
+  opacity: 1;
+}
+
+.sc-ui-token-search:focus-visible {
+  outline: 2px solid var(--sc-input-focus);
+  outline-offset: -2px;
+}
+
+.sc-ui-token-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.sc-ui-token-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sc-space-8);
+  width: 100%;
+  min-height: var(--sc-size-control-s);
+  padding: var(--sc-space-0) var(--sc-space-12);
+  border: 0;
+  background: transparent;
+  color: var(--sc-input-text);
+  font: var(--sc-text-label);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sc-ui-token-item[data-hi] {
+  background: var(--sc-input-field-hover);
+}
+
+.sc-ui-token-item[aria-selected='true'] {
+  box-shadow: inset var(--sc-space-2) 0 0 var(--sc-input-token);
+}
+
+.sc-ui-token-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc-ui-token-value {
+  color: var(--sc-input-token);
+  font: var(--sc-text-code);
+}
+
+.sc-ui-token-grouphead,
+.sc-ui-token-empty {
+  color: var(--sc-input-muted);
+  font: var(--sc-text-xs);
+}
+
+.sc-ui-token-view {
+  width: var(--sc-size-control-s);
+  height: var(--sc-size-control-s);
+}
+
+/* ---- Forced colours: boundaries, patterns and focus survive ---- */
+
+@media (forced-colors: active) {
+  .sc-ui-token-field,
+  .sc-ui-space-value,
+  .sc-ui-comment-composer,
+  .sc-ui-comment-composer .sc-ui-textarea,
+  .sc-ui-comment-save,
+  .sc-ui-token-list {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .sc-ui-token-field[data-provenance='locked'],
+  .sc-ui-token-field[data-provenance='locked']:hover {
+    border-style: dashed;
+  }
+
+  .sc-ui-token-field[data-provenance='computed'],
+  .sc-ui-space-value[data-provenance='computed'] {
+    border-style: dotted;
+  }
+
+  .sc-ui-token-field[data-provenance='inherited'],
+  .sc-ui-space-value[data-provenance='inherited'] {
+    border-style: dashed;
+  }
+
+  .sc-ui-token-field[data-provenance='token'],
+  .sc-ui-space-value[data-provenance='token'][data-tone] {
+    border-left-width: 3px;
+  }
+
+  .sc-ui-token-field[data-invalid],
+  .sc-ui-space-value[data-invalid],
+  .sc-ui-comment-composer[data-invalid] {
+    border-style: double;
+    border-width: 3px;
+  }
+
+  .sc-ui-token-field:has(> .sc-ui-token-input:focus-visible),
+  .sc-ui-space-value:has(> .sc-ui-space-value-input:focus-visible),
+  .sc-ui-number-group:has(input:focus-visible),
+  .sc-ui-comment-composer .sc-ui-textarea:focus-visible,
+  .sc-ui-token-button:focus-visible,
+  .sc-ui-token-unit-pick:focus-visible,
+  .sc-ui-token-view:focus-visible,
+  .sc-ui-space-token:focus-visible,
+  .sc-ui-comment-save:focus-visible,
+  .sc-ui-token-text:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 1px;
+    box-shadow: none;
+  }
+
+  .sc-ui-token-button,
+  .sc-ui-token-unit-pick,
+  .sc-ui-space-token,
+  .sc-ui-comment-save,
+  .sc-panel :is(.sc-fold, .sc-reset, .sc-icon) {
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+
+  .sc-panel :is(.sc-fold, .sc-reset, .sc-icon):focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  .sc-prov,
+  .sc-changed {
+    color: CanvasText;
+  }
+
+  .sc-prov {
+    background: transparent;
+  }
+
+  .sc-changed {
+    background: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-ui-token-field,
+  .sc-ui-token-button,
+  .sc-ui-token-unit-pick,
+  .sc-ui-token-view,
+  .sc-ui-space-value {
+    transition: none;
+  }
+}

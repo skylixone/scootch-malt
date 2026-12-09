@@ -4,7 +4,8 @@
 // numbered marker stays pinned to where you clicked on it. Notes are saved in the project
 // (.notes/notes.json, through /api/notes) and re-found by their CSS path after a reload.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CommentBox as LibraryCommentBox, Marker } from './system/index'
+import { Marker } from './system/index'
+import { CommentBox as LibraryCommentBox } from './fork/Comments'
 import { componentPath, cssPath, describe, newId } from './inspect'
 import { noteWhere } from './breakpoint'
 import { PEN, penPath } from './pen'

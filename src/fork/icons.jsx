@@ -59,3 +59,20 @@ export const VectorIcon = (props) => (
     <circle cx="12" cy="12" r="1" />
   </Icon>
 )
+
+// A value that a type style owns: seen, not editable
+export const LockIcon = (props) => (
+  <Icon {...props}>
+    <rect width="14" height="10" x="5" y="11" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+  </Icon>
+)
+
+// A value that could not be read as a number or a CSS size
+export const WarningIcon = (props) => (
+  <Icon {...props}>
+    <path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+    <path d="M12 9v4" />
+    <path d="M12 17h.01" />
+  </Icon>
+)
