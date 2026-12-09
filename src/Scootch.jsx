@@ -31,6 +31,7 @@ import Rulers, { RULER_SIZE } from './Rulers'
 import Layers from './fork/Layers'
 import { LayersIcon } from './fork/icons'
 import { usePersisted } from './fork/persist'
+import { useCollapsedPanel } from './fork/useCollapsedPanel'
 import {
   colourTokens,
   componentPath,
@@ -1604,7 +1605,7 @@ function InkPicker({ ink, onInk }) {
 // One bar: the name on the left (not in the bottom bar layout, bare), the tools on the right.
 // embed: the panel sits in the page (ScootchEmbed), so dock and close are left out: it is already in the
 // page and always open
-function PanelBar({ changes, onChanges, inspecting, onInspect, drawing, onDrawing, layers, onLayers, rulers, onRulers, docked, onDocked, dockOff, onClose, theme, onTheme, settings, onSettings, grab, embed, bare }) {
+function PanelBar({ changes, onChanges, inspecting, onInspect, drawing, onDrawing, layers, onLayers, rulers, onRulers, docked, onDocked, dockOff, onClose, theme, onTheme, settings, onSettings, grab, embed, bare, collapsed, onCollapse, collapseRef, onBarDoubleClick, onBarPointerDown }) {
   // The bar layout's bar has bigger icons (18; the stroke stays 2px, as it does at any size)
   const icon = bare ? 18 : 16
   const settingsButton = (
@@ -1617,7 +1618,7 @@ function PanelBar({ changes, onChanges, inspecting, onInspect, drawing, onDrawin
   // light or dark when embedded or in the bottom bar layout: the side panel has it in Settings). At the end, settings and close. onChanges: null greys the list's button (nothing in it yet); left out, there's none.
   // onInspect / onDrawing / onRulers: their buttons show only when given (embedded, only the tools it was given)
   return (
-    <div className="sc-bar" data-grab={grab ? '' : undefined} {...grab}>
+    <div className="sc-bar" data-grab={grab ? '' : undefined} {...grab} onDoubleClick={onBarDoubleClick} onPointerDownCapture={onBarPointerDown}>
       {!bare && (
         <span className="sc-name">
           <Wordmark />
@@ -1684,6 +1685,20 @@ function PanelBar({ changes, onChanges, inspecting, onInspect, drawing, onDrawin
             layouts. The pill hides while the panel is open, so close from here */}
         {(onSettings || (!embed && onClose)) && <span className="sc-bar-divider" aria-hidden />}
         {onSettings && settingsButton}
+        {onCollapse && (
+          <button
+            ref={collapseRef}
+            className="sc-icon sc-panel-collapse"
+            title={collapsed ? 'Expand panel' : 'Collapse panel'}
+            aria-label={collapsed ? 'Expand panel' : 'Collapse panel'}
+            aria-expanded={!collapsed}
+            aria-controls="sc-panel-body"
+            onClick={onCollapse}
+            onDoubleClick={(e) => e.stopPropagation()}
+          >
+            <CaretDown size={icon} className="sc-collapse-caret" />
+          </button>
+        )}
         {!embed && onClose && (
           <button className="sc-icon" title="Close (Esc)" onClick={onClose}>
             <X size={icon} />
@@ -2020,6 +2035,10 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
   }, [embed, rulers])
   const [dockedOn, setDocked] = usePersisted('scootch-docked', false)
   const docked = !embed && dockedOn
+  // The side panel folds into its bar. The bar layout and the embedded panel do not fold: their saved
+  // state is kept for the side-panel layout, but it is not applied to them.
+  const panelFold = useCollapsedPanel('scootch-panel-collapsed', !bar && !embed)
+  const panelCollapsed = panelFold.collapsed
   // Embedded: only elements inside the scope, and not while the full Scootch has the page
   const pickable = (el) => !embed || (!('scootchActive' in document.documentElement.dataset) && (!scope || !!el.closest?.(scope)))
   const pickableRef = useRef(pickable)
@@ -2067,12 +2086,13 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
   const grabPanel = (e) => {
     if (e.button !== 0 || e.target.closest('button, input, [role="tab"]')) return
     const r = panelRef.current.getBoundingClientRect()
-    panelDrag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height }
+    panelDrag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height, x: e.clientX, y: e.clientY }
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
   const movePanel = (e) => {
     const d = panelDrag.current
     if (!d) return
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) >= DRAG_THRESHOLD) panelFold.markDrag()
     const { W, H } = viewport()
     const left = Math.min(Math.max(EDGE, e.clientX - d.dx), W - d.w - EDGE)
     const top = Math.min(Math.max(EDGE, e.clientY - d.dy), H - d.h - EDGE)
@@ -2666,7 +2686,9 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
   // In the bar layout the floating panel only opens for something to show; picking nothing shows no panel.
   // Docked, it stays, with the same empty state as the side panel, so the page doesn't shift on every pick
   const panelShows = !bar || docked || drawing || settingsOpen || listOpen || !!appTab || !!guide || !!selected
-  const isDocked = active && docked && panelShows
+  // A folded panel is not docked: the page takes its width back, and the bar sits at the top right. The
+  // docked setting stays true, so unfolding returns to the dock at the width it had.
+  const isDocked = active && docked && panelShows && !panelCollapsed
   // Docked, the page's @media goes by the page's width, as if the window were that narrow: its width
   // conditions move up by the dock's width, and go back on undocking, resizing (then again) and closing
   const shiftDock = isDocked ? dockWidth : 0
@@ -2720,6 +2742,11 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
         }
         embed={embed}
         grab={isDocked || embed || bar ? undefined : { onPointerDown: grabPanel, onPointerMove: movePanel, onPointerUp: dropPanel, onPointerCancel: dropPanel }}
+        collapsed={panelCollapsed}
+        onCollapse={!bar && !embed ? panelFold.toggle : undefined}
+        collapseRef={panelFold.buttonRef}
+        onBarDoubleClick={!bar && !embed ? panelFold.onDoubleClick : undefined}
+        onBarPointerDown={!bar && !embed ? panelFold.resetDrag : undefined}
       />
   )
 
@@ -2828,8 +2855,9 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
           data-rulers={rulers || undefined}
           data-embed={embed || undefined}
           data-bar={bar || undefined}
+          data-collapsed={panelCollapsed || undefined}
           data-snapping={panelSnapping || undefined}
-          style={isDocked ? { width: dockWidth } : embed ? undefined : floatingStyle(panelPos)}
+          style={isDocked ? { width: dockWidth } : panelCollapsed && docked ? undefined : embed ? undefined : floatingStyle(panelPos)}
         >
           {!bar && panelBar}
           {/* The bar layout's panel names itself at the top, since the bar has no wordmark. Floating, the strip is
@@ -2844,6 +2872,9 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
               <span className="sc-version">v {VERSION}</span>
             </div>
           )}
+          {/* Everything under the bar. It stays mounted when the panel folds, so comments, form state
+              and the open view survive; `hidden` takes it out of the layout. */}
+          <div id={!embed ? 'sc-panel-body' : undefined} ref={panelFold.bodyRef} className="sc-panel-body" hidden={panelCollapsed || undefined}>
           {/* Drawing: just the drawing. Nothing can be picked meanwhile, so inspecting, the tabs and the
               list stay out of the way until it stops */}
           {!drawing && !listOpen && !settingsOpen && <PanelTabs tabs={tabs} tabId={tabId} onTab={setTab} />}
@@ -2986,6 +3017,7 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
               note={note || notesApi.error}
             />
           )}
+          </div>
         </aside>
       )}
     </>
