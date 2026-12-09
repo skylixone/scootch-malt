@@ -256,7 +256,6 @@ export default function TokenField({
   lockedReason,
   changed = false,
   changedFrom,
-  onCommit,
 }) {
   const uid = useId().replace(/:/g, '')
   const listId = `sc-token-list-${uid}`
@@ -339,7 +338,6 @@ export default function TokenField({
       return false
     }
     onType?.(n, typed && typed !== unit && units?.includes(typed) ? typed : undefined)
-    onCommit?.({ value: n, unit: typed ?? unit, prop: label })
     setDraftBoth(null)
     setError(null)
     return true
