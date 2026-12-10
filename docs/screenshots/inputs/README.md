@@ -55,6 +55,15 @@ This directory holds the before/after matrix for the value-entry audit. The audi
 | Comment: idle | [before](before/dark-1024-comment-idle.png) | [after](after/dark-1024-comment-idle.png) |
 | Comment: editing | [before](before/dark-1024-comment-editing.png) | [after](after/dark-1024-comment-editing.png) |
 
+## Detail, after
+
+The user-reported crops, reproduced with multi-digit spacing values.
+
+| State | File |
+| --- | --- |
+| Box model, idle | [spacing-box-model-light-1440.png](after/spacing-box-model-light-1440.png) |
+| Box model, margin left focused | [spacing-box-model-focus-light-1440.png](after/spacing-box-model-focus-light-1440.png) |
+
 ## Stress states, after
 
 | State | File |
