@@ -12,7 +12,11 @@ const forkFiles = fs
   .filter((file) => file.endsWith('.css'))
   .sort()
   .map((file) => path.join(forkDir, file))
-const files = ['src/scootch.css', ...forkFiles]
+// The theme is the override layer: keep it after every other fork stylesheet, whatever
+// else the fork adds. The rest stay in name order so the output is stable.
+const themeFiles = forkFiles.filter((file) => path.basename(file) === 'theme.css')
+const otherFiles = forkFiles.filter((file) => path.basename(file) !== 'theme.css')
+const files = ['src/scootch.css', ...otherFiles, ...themeFiles]
 const css = files.map(read).join('\n')
 
 fs.writeFileSync('dist/scootch.css', css)
