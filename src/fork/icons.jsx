@@ -1,5 +1,7 @@
 'use client'
 
+import { useId } from 'react'
+
 // Icons used by fork features only. They stay out of src/system/icons.tsx because that file is copied in
 // from the design system on every release. Same grid and stroke as the vendored icons: 24px grid, a
 // 1.25px line at 16px.
@@ -59,3 +61,44 @@ export const VectorIcon = (props) => (
     <circle cx="12" cy="12" r="1" />
   </Icon>
 )
+
+// A value that a type style owns: seen, not editable
+export const LockIcon = (props) => (
+  <Icon {...props}>
+    <rect width="14" height="10" x="5" y="11" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+  </Icon>
+)
+
+// A value that could not be read as a number or a CSS size
+export const WarningIcon = (props) => (
+  <Icon {...props}>
+    <path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+    <path d="M12 9v4" />
+    <path d="M12 17h.01" />
+  </Icon>
+)
+
+
+// The token picker: hollow with a dot at rest; when the value uses a token, the square is
+// filled and the dot becomes a hole, the inverse of the same shape.
+export const TokenDot = ({ size = 10, ...props }) => {
+  const maskId = `sc-token-pick-${useId().replace(/:/g, '')}`
+  return (
+    <Icon {...props} size={size}>
+      <g className="sc-token-pick-hollow">
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <circle cx="12" cy="12" r="1" />
+      </g>
+      <g className="sc-token-pick-used">
+        <defs>
+          <mask id={maskId} maskUnits="userSpaceOnUse">
+            <rect width="24" height="24" fill="white" />
+            <circle cx="12" cy="12" r="2.5" fill="black" />
+          </mask>
+        </defs>
+        <rect width="18" height="18" x="3" y="3" rx="2" fill="currentColor" stroke="none" mask={`url(#${maskId})`} />
+      </g>
+    </Icon>
+  )
+}
