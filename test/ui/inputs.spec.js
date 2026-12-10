@@ -218,6 +218,7 @@ test('unset, raw, token, locked, invalid and disabled states are exposed', async
 
   // Reset removes the changed state and restores the page
   await page.getByRole('button', { name: 'Reset Spacing' }).click()
+  await expect(page.getByRole('button', { name: 'Reset Spacing' })).toHaveCount(0)
   await expect(widthField(page)).not.toHaveAttribute('data-changed', 'true')
   await expect(page.locator('h1.text-display')).toHaveCSS('width', original)
 })
