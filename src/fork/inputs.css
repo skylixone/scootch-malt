@@ -128,8 +128,8 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
 }
 
 .sc-ui-token-field:has(> .sc-ui-token-input:focus-visible) {
-  outline: 2px solid var(--sc-input-focus);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--sc-input-focus);
 }
 
 .sc-ui-token-field[data-provenance='token'] {
@@ -369,8 +369,8 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
 }
 
 .sc-ui-space-value:has(> .sc-ui-space-value-input:focus-visible) {
-  outline: 2px solid var(--sc-input-focus);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--sc-input-focus);
 }
 
 .sc-ui-space-value[data-provenance='unset'][data-tone] {
@@ -402,10 +402,11 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
 }
 
 .sc-ui-space-value-input {
+  flex: 1;
   width: 100%;
   min-width: 0;
   height: var(--sc-size-control-s);
-  padding: var(--sc-space-0) var(--sc-space-0) var(--sc-space-0) var(--sc-space-16);
+  padding: var(--sc-space-0) var(--sc-space-0) var(--sc-space-0) var(--sc-space-12);
   border: 0;
   outline: none;
   background: none;
@@ -414,6 +415,14 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
   font-variant-numeric: tabular-nums;
   text-align: center;
   cursor: text;
+}
+
+.sc-ui-box-side[data-side='left'] .sc-ui-space-value-input {
+  text-align: left;
+}
+
+.sc-ui-box-side[data-side='right'] .sc-ui-space-value-input {
+  text-align: right;
 }
 
 .sc-ui-space-value[data-wide] .sc-ui-space-value-input {
@@ -435,6 +444,10 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
 
 .sc-ui-box-padding {
   grid-template-columns: var(--sc-space-64) minmax(0, 1fr) var(--sc-space-64);
+}
+
+.sc-ui-box-side {
+  padding: var(--sc-border-width);
 }
 
 .sc-ui-box .sc-ui-space-value {
@@ -459,14 +472,26 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
 
 .sc-ui-box .sc-ui-space-value:has(> .sc-ui-space-value-input:focus-visible) {
   background: var(--sc-input-field-hover);
+  box-shadow: inset 0 0 0 2px var(--sc-input-focus);
 }
 
 .sc-ui-box .sc-ui-space-token {
-  position: absolute;
-  top: 50%;
-  right: var(--sc-space-0);
-  translate: 0 -50%;
-  opacity: 0.55;
+  position: static;
+  width: var(--sc-size-control-s);
+  height: var(--sc-size-control-s);
+  margin: var(--sc-space-0) calc(var(--sc-space-4) * -1) var(--sc-space-0) calc(var(--sc-space-4) * -1);
+  translate: none;
+  opacity: 0.7;
+  background: transparent;
+}
+
+.sc-ui-box .sc-ui-space-token:hover {
+  background: transparent;
+}
+
+.sc-ui-box .sc-ui-space-token:focus-visible {
+  outline: 2px solid var(--sc-input-focus);
+  outline-offset: -2px;
 }
 
 .sc-ui-box .sc-ui-space-value:is(:hover, :focus-within) .sc-ui-space-token,
@@ -485,7 +510,8 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
   padding: var(--sc-space-4);
   font-size: 10px;
   line-height: 1.1;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* ---- NumberField (Display: grid columns and rows) ---- */
@@ -735,7 +761,12 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
   }
 
   .sc-ui-token-field:has(> .sc-ui-token-input:focus-visible),
-  .sc-ui-space-value:has(> .sc-ui-space-value-input:focus-visible),
+  .sc-ui-space-value:has(> .sc-ui-space-value-input:focus-visible) {
+    outline: 2px solid CanvasText;
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+
   .sc-ui-number-group:has(input:focus-visible),
   .sc-ui-comment-composer .sc-ui-textarea:focus-visible,
   .sc-ui-token-button:focus-visible,

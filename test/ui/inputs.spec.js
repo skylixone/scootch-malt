@@ -227,10 +227,17 @@ test('focus is visible, keyboard edits, Escape cancels and select-all works', as
   const ring = await page.evaluate(() => {
     const input = document.activeElement
     const field = input.closest('.sc-ui-space-value')
-    return { outline: getComputedStyle(field).outline, width: getComputedStyle(field).outlineWidth }
+    return { outline: getComputedStyle(field).outlineStyle, shadow: getComputedStyle(field).boxShadow }
   })
-  expect(ring.width).toBe('2px')
-  expect(ring.outline).toContain('solid')
+  expect(ring.outline).toBe('none')
+  expect(ring.shadow).toContain('inset')
+  expect(ring.shadow).toContain('2px')
+
+  // The box model aligns each value towards its side; the token button has its own strip.
+  const align = (name) => page.getByRole('spinbutton', { name }).evaluate((el) => getComputedStyle(el).textAlign)
+  expect(await align('margin left')).toBe('left')
+  expect(await align('margin right')).toBe('right')
+  expect(await align('padding left')).toBe('left')
 
   // The token button is reachable by Tab; the old box-model handler skipped it
   await page.keyboard.press('Tab')
