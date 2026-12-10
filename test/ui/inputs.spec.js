@@ -25,6 +25,13 @@ const open = async (page, request, path, { mode = 'after', theme = 'light', widt
   await expect(page.locator('.sc-panel')).toBeVisible()
   const fold = page.locator('.sc-fold', { hasText: 'Spacing' })
   if ((await fold.getAttribute('aria-expanded')) === 'false') await fold.click()
+  // The comment section now starts folded; these tests are about its controls, so open it first.
+  // Keyboard, not a click: at 200% the pinned row can sit under the bottom bar.
+  const comment = page.locator('.sc-fold', { hasText: 'Comment' })
+  if ((await comment.getAttribute('aria-expanded')) === 'false') {
+    await comment.focus()
+    await page.keyboard.press('Enter')
+  }
   await page.waitForTimeout(250)
 }
 

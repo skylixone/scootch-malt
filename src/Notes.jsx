@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Marker } from './system/index'
 import { CommentBox as LibraryCommentBox } from './fork/Comments'
+import { CommentFold } from './fork/CommentFold'
 import { componentPath, cssPath, describe, newId } from './inspect'
 import { noteWhere } from './breakpoint'
 import { PEN, penPath } from './pen'
@@ -168,8 +169,9 @@ export function Markers({ items, activeId, onOpen }) {
 }
 
 // The comment box in the panel, under the selected element's values: the library's CommentBox, with its
-// notes so far (edit, delete, reopen, see the reply) and a box for a new one, ready to type the moment an
-// element is picked. Saved adjustments show as such; their text is the changes, so it isn't edited here.
+// notes so far (edit, delete, reopen, see the reply). The section starts folded so that picking an element
+// leaves the caret in the values; opening it reveals the threads and the new-note box, which takes the
+// caret. Saved adjustments show as such; their text is the changes, so it isn't edited here.
 export function CommentBox({ notes, focusId, onAdd, onUpdate, onRemove, autoFocus = true }) {
   const shown = notes.map((n) => (n.kind === 'changes' ? { ...n, comment: 'Adjustments saved' } : n))
   const update = (id, patch) => {
@@ -178,10 +180,9 @@ export function CommentBox({ notes, focusId, onAdd, onUpdate, onRemove, autoFocu
     onUpdate(id, patch)
   }
   return (
-    <section className="sc-section sc-comment">
-      <h4 className="sc-heading">Comment</h4>
-      <LibraryCommentBox autoFocus={autoFocus} notes={shown} focusId={focusId} onAdd={onAdd} onChange={update} onRemove={onRemove} />
-    </section>
+    <CommentFold focusId={focusId} count={shown.length} focusOnOpen={autoFocus}>
+      <LibraryCommentBox autoFocus={false} notes={shown} focusId={focusId} onAdd={onAdd} onChange={update} onRemove={onRemove} />
+    </CommentFold>
   )
 }
 

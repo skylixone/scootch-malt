@@ -54,10 +54,11 @@ The tree is read-only. It does not rename, reorder, hide or lock anything.
 The inspector's number, text, unit and comment controls are a fork layer in `src/fork/`:
 
 - `TokenField.jsx`, `Spacing.jsx`, `Comments.jsx` and `NumberField.jsx` are copies of the vendored components with the state, validation, keyboard and ARIA changes. `Scootch.jsx` and `Notes.jsx` import the copies; `src/system/*` stays untouched.
+- `CommentFold.jsx` folds the panel's Comment section to its heading by default. Opening it, or opening a note from its marker, shows the threads and puts the caret in the first field. The fold is not persisted; every picked element starts folded.
 - The state channel is `data-provenance` (`unset`, `computed`, `inherited`, `token`, `matches`, `raw`, `locked`), plus `data-invalid`, `data-changed` and `data-locked`. `data-tone` is kept for the rest of the panel.
 - `src/fork/inputs.css` carries the state palette, 2 px focus rings, 24 px hit areas and forced-colours rules. The build joins it after upstream CSS.
 - The demo's before/after switch (`demo/main.jsx`, `demo/inputs-before.css`) is temporary and demo-only. The package gets the after state.
-- Decision record: `docs/decisions/0004-value-entry-controls.md`; audit: `docs/audits/2026-12-09-inputs.md`.
+- Decision record: `docs/decisions/0004-value-entry-controls.md` and `0005-collapsed-comment.md`; audit: `docs/audits/2026-12-09-inputs.md`.
 
 ## The CSS build
 
