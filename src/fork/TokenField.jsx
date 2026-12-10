@@ -8,8 +8,8 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'r
 import ColorPicker from '../system/ColorPicker'
 import ScrollArea from '../system/ScrollArea'
 import DropdownMenu from '../system/DropdownMenu'
-import { Grid, Link, LinkBreak, List, SquareDot } from '../system/icons'
-import { LockIcon } from './icons'
+import { Grid, Link, LinkBreak, List } from '../system/icons'
+import { LockIcon, TokenDot } from './icons'
 import FieldError from './FieldError'
 
 const PROVENANCE = {
@@ -542,7 +542,7 @@ export default function TokenField({
             title="Pick a token"
             onClick={() => setOpen((o) => (o ? null : rect()))}
           >
-            <SquareDot size={10} />
+            <TokenDot size={10} />
           </button>
         )}
       </span>

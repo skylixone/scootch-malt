@@ -317,15 +317,18 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
   color: var(--sc-input-token);
 }
 
-/* The square dot is the picker; a filled square means the value uses a token. */
-.sc-ui-token-button[data-token-used] svg rect,
-.sc-ui-space-token[data-token-used] svg rect {
-  fill: currentColor;
+/* The picker is hollow with a dot at rest. A used token inverts it: the square is filled and
+   the dot becomes a hole, so the shape reads the same at 10 px. */
+.sc-token-pick-used {
+  display: none;
 }
 
-.sc-ui-token-button[data-token-used] svg circle,
-.sc-ui-space-token[data-token-used] svg circle {
+[data-token-used] .sc-token-pick-hollow {
   display: none;
+}
+
+[data-token-used] .sc-token-pick-used {
+  display: inline;
 }
 
 .sc-ui-token-button:hover,

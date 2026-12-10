@@ -63,6 +63,8 @@ The user-reported crops, reproduced with multi-digit spacing values.
 | --- | --- |
 | Box model, idle | [spacing-box-model-light-1440.png](after/spacing-box-model-light-1440.png) |
 | Box model, margin left focused | [spacing-box-model-focus-light-1440.png](after/spacing-box-model-focus-light-1440.png) |
+| Token field, inverted picker (light) | [type-token-field-light-1440.png](after/type-token-field-light-1440.png) |
+| Token field, inverted picker (dark) | [type-token-field-dark-1440.png](after/type-token-field-dark-1440.png) |
 
 ## Stress states, after
 

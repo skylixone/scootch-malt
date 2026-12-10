@@ -85,14 +85,12 @@ html[data-inputs='before'] .sc-ui-space-token[data-token-used] {
   color: var(--sc-grey-40);
 }
 
-html[data-inputs='before'] .sc-ui-token-button[data-token-used] svg rect,
-html[data-inputs='before'] .sc-ui-space-token[data-token-used] svg rect {
-  fill: none;
+html[data-inputs='before'] [data-token-used] .sc-token-pick-hollow {
+  display: inline;
 }
 
-html[data-inputs='before'] .sc-ui-token-button[data-token-used] svg circle,
-html[data-inputs='before'] .sc-ui-space-token[data-token-used] svg circle {
-  display: block;
+html[data-inputs='before'] [data-token-used] .sc-token-pick-used {
+  display: none;
 }
 
 html[data-inputs='before'] .sc-ui-token-button,

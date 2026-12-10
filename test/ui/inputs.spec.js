@@ -191,7 +191,9 @@ test('unset, raw, token, locked, invalid and disabled states are exposed', async
   await expect(widthToken).toHaveAttribute('data-token-used', '')
   await expect(widthToken).toHaveAccessibleName(/Token for Width: --space-8/)
   await expect(page.locator('.sc-size-row .sc-ui-token-field .sc-prov[data-kind="token"]')).toHaveCount(0)
-  expect(await widthToken.locator('svg rect').evaluate((el) => getComputedStyle(el).fill)).not.toBe('none')
+  expect(await widthToken.locator('.sc-token-pick-used').evaluate((el) => getComputedStyle(el).display)).not.toBe('none')
+  expect(await widthToken.locator('.sc-token-pick-hollow').evaluate((el) => getComputedStyle(el).display)).toBe('none')
+  await expect(widthToken.locator('.sc-token-pick-used mask circle')).toHaveCount(1)
 
   // Locked: a type style owns the value; it stays focusable and read-only
   const locked = page.locator('.sc-type .sc-ui-token-field[data-provenance="locked"]').first()

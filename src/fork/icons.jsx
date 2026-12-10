@@ -1,5 +1,7 @@
 'use client'
 
+import { useId } from 'react'
+
 // Icons used by fork features only. They stay out of src/system/icons.tsx because that file is copied in
 // from the design system on every release. Same grid and stroke as the vendored icons: 24px grid, a
 // 1.25px line at 16px.
@@ -76,3 +78,27 @@ export const WarningIcon = (props) => (
     <path d="M12 17h.01" />
   </Icon>
 )
+
+
+// The token picker: hollow with a dot at rest; when the value uses a token, the square is
+// filled and the dot becomes a hole, the inverse of the same shape.
+export const TokenDot = ({ size = 10, ...props }) => {
+  const maskId = `sc-token-pick-${useId().replace(/:/g, '')}`
+  return (
+    <Icon {...props} size={size}>
+      <g className="sc-token-pick-hollow">
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <circle cx="12" cy="12" r="1" />
+      </g>
+      <g className="sc-token-pick-used">
+        <defs>
+          <mask id={maskId} maskUnits="userSpaceOnUse">
+            <rect width="24" height="24" fill="white" />
+            <circle cx="12" cy="12" r="2.5" fill="black" />
+          </mask>
+        </defs>
+        <rect width="18" height="18" x="3" y="3" rx="2" fill="currentColor" stroke="none" mask={`url(#${maskId})`} />
+      </g>
+    </Icon>
+  )
+}

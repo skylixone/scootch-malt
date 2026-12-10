@@ -6,8 +6,8 @@
 // is gone: it skipped the token buttons, so the menu could not be reached by keyboard.
 import { useId, useRef, useState } from 'react'
 import DropdownMenu from '../system/DropdownMenu'
-import { SquareDot } from '../system/icons'
 import { ProvenanceMark } from './TokenField'
+import { TokenDot } from './icons'
 import FieldError from './FieldError'
 
 export const SIDES = ['top', 'right', 'bottom', 'left']
@@ -177,7 +177,7 @@ export function SpaceValue({ value, label, min = 0, wide = false, scale = SPACE_
               aria-label={tokenUsed ? `Token for ${label}: ${value.token ?? tokenFor(value.value, scale)?.name ?? ''}. Pick another` : `Pick a token for ${label}: ${value.value}`}
               title="Pick a token"
             >
-              <SquareDot size={10} />
+              <TokenDot size={10} />
             </button>
           }
           items={tokensOf(scale)
