@@ -80,6 +80,21 @@ html[data-inputs='before'] .sc-ui-token-end {
   gap: var(--sc-space-4);
 }
 
+html[data-inputs='before'] .sc-ui-token-button[data-token-used],
+html[data-inputs='before'] .sc-ui-space-token[data-token-used] {
+  color: var(--sc-grey-40);
+}
+
+html[data-inputs='before'] .sc-ui-token-button[data-token-used] svg rect,
+html[data-inputs='before'] .sc-ui-space-token[data-token-used] svg rect {
+  fill: none;
+}
+
+html[data-inputs='before'] .sc-ui-token-button[data-token-used] svg circle,
+html[data-inputs='before'] .sc-ui-space-token[data-token-used] svg circle {
+  display: block;
+}
+
 html[data-inputs='before'] .sc-ui-token-button,
 html[data-inputs='before'] .sc-ui-token-unit-pick {
   width: auto;
@@ -103,6 +118,10 @@ html[data-inputs='before'] .sc-ui-box-padding {
 
 html[data-inputs='before'] .sc-ui-box-side {
   padding: 0;
+}
+
+html[data-inputs='before'] .sc-ui-box .sc-ui-space-value {
+  max-width: var(--sc-space-64);
 }
 
 html[data-inputs='before'] .sc-ui-space-value {

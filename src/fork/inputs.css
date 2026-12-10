@@ -251,10 +251,6 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
   display: block;
 }
 
-[data-provenance='token'] .sc-prov {
-  color: var(--sc-input-token);
-}
-
 [data-provenance='matches'] .sc-prov {
   color: var(--sc-input-match);
 }
@@ -309,6 +305,27 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
   width: var(--sc-size-control-s);
   height: var(--sc-size-control-s);
   margin: 0;
+}
+
+.sc-ui-token-button[data-token-used],
+.sc-ui-space-token[data-token-used] {
+  color: var(--sc-input-token);
+}
+
+.sc-ui-token-button[data-token-used]:hover,
+.sc-ui-space-token[data-token-used]:hover {
+  color: var(--sc-input-token);
+}
+
+/* The square dot is the picker; a filled square means the value uses a token. */
+.sc-ui-token-button[data-token-used] svg rect,
+.sc-ui-space-token[data-token-used] svg rect {
+  fill: currentColor;
+}
+
+.sc-ui-token-button[data-token-used] svg circle,
+.sc-ui-space-token[data-token-used] svg circle {
+  display: none;
 }
 
 .sc-ui-token-button:hover,
@@ -439,11 +456,11 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
 }
 
 .sc-ui-box-margin {
-  grid-template-columns: var(--sc-space-64) minmax(0, 1fr) var(--sc-space-64);
+  grid-template-columns: calc(var(--sc-space-64) + var(--sc-border-width)) minmax(0, 1fr) calc(var(--sc-space-64) + var(--sc-border-width));
 }
 
 .sc-ui-box-padding {
-  grid-template-columns: var(--sc-space-64) minmax(0, 1fr) var(--sc-space-64);
+  grid-template-columns: calc(var(--sc-space-64) + var(--sc-border-width)) minmax(0, 1fr) calc(var(--sc-space-64) + var(--sc-border-width));
 }
 
 .sc-ui-box-side {
@@ -452,11 +469,11 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
 
 .sc-ui-box .sc-ui-space-value {
   width: 100%;
-  max-width: var(--sc-space-64);
+  max-width: calc(var(--sc-space-64) + var(--sc-border-width));
 }
 
 .sc-ui-box-padding .sc-ui-space-value {
-  max-width: var(--sc-space-64);
+  max-width: calc(var(--sc-space-64) + var(--sc-border-width));
 }
 
 .sc-ui-box-side[data-side='top'],

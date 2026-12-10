@@ -51,6 +51,7 @@ export function SpaceValue({ value, label, min = 0, wide = false, scale = SPACE_
   const tone = toneOf(value, scale)
   const prov = provOf(value, tone)
   const provLabel = prov === 'unset' ? 'not set' : prov === 'token' ? `token ${value.token ?? tokenFor(value.value, scale)?.name ?? ''}`.trim() : prov === 'matches' ? 'matches a token' : prov
+  const tokenUsed = prov === 'token'
   const changed = !!value.changed
   const changedFrom = value.changedFrom
   const desc = [
@@ -169,7 +170,13 @@ export function SpaceValue({ value, label, min = 0, wide = false, scale = SPACE_
         <DropdownMenu
           align="center"
           trigger={
-            <button type="button" className="sc-ui-space-token sc-ui-focus" aria-label={`Pick a token for ${label}: ${value.token ?? value.value}`} title="Pick a token">
+            <button
+              type="button"
+              className="sc-ui-space-token sc-ui-focus"
+              data-token-used={tokenUsed ? '' : undefined}
+              aria-label={tokenUsed ? `Token for ${label}: ${value.token ?? tokenFor(value.value, scale)?.name ?? ''}. Pick another` : `Pick a token for ${label}: ${value.value}`}
+              title="Pick a token"
+            >
               <SquareDot size={10} />
             </button>
           }

@@ -187,6 +187,11 @@ test('unset, raw, token, locked, invalid and disabled states are exposed', async
   await page.locator('.sc-ui-token-item', { hasText: 'space-8' }).first().click()
   await expect(widthField(page)).toHaveAttribute('data-provenance', 'token')
   await expect(page.locator('h1.text-display')).toHaveCSS('width', '8px')
+  const widthToken = page.locator('.sc-size-row .sc-ui-token-field').first().locator('button[title="Pick a token"]')
+  await expect(widthToken).toHaveAttribute('data-token-used', '')
+  await expect(widthToken).toHaveAccessibleName(/Token for Width: --space-8/)
+  await expect(page.locator('.sc-size-row .sc-ui-token-field .sc-prov[data-kind="token"]')).toHaveCount(0)
+  expect(await widthToken.locator('svg rect').evaluate((el) => getComputedStyle(el).fill)).not.toBe('none')
 
   // Locked: a type style owns the value; it stays focusable and read-only
   const locked = page.locator('.sc-type .sc-ui-token-field[data-provenance="locked"]').first()
@@ -370,7 +375,7 @@ test('axe finds no input violations in the panel, light and dark', async ({ page
 
 test('the token popup exposes combobox and listbox state', async ({ page, request }) => {
   await open(page, request, '/inputs-token')
-  const trigger = page.locator('.sc-size-row .sc-ui-token-field button[aria-label^="Pick a token"]').first()
+  const trigger = page.locator('.sc-size-row .sc-ui-token-field button[title="Pick a token"]').first()
   await trigger.click()
   await expect(trigger).toHaveAttribute('aria-expanded', 'true')
   await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox')
@@ -389,6 +394,13 @@ test('the token popup exposes combobox and listbox state', async ({ page, reques
   await page.keyboard.press('Escape')
   await expect(page.getByRole('listbox', { name: 'Tokens for Width' })).toHaveCount(0)
   await expect(page.locator('.sc-panel')).toBeVisible()
+
+  // The spacing picker uses the same filled state and drops the separate token diamond.
+  const marginTop = page.locator('.sc-ui-box-margin > .sc-ui-box-side[data-side="top"] button[title="Pick a token"]')
+  await marginTop.click()
+  await page.locator('.sc-ui-menu .sc-ui-item', { hasText: 'space-4' }).first().click()
+  await expect(marginTop).toHaveAttribute('data-token-used', '')
+  await expect(page.locator('.sc-ui-box-margin > .sc-ui-box-side[data-side="top"] .sc-prov[data-kind="token"]')).toHaveCount(0)
 })
 
 test('Display numeric fields expose spinbutton range semantics', async ({ page, request }) => {

@@ -25,7 +25,6 @@ const PROVENANCE = {
 const fromTone = (tone) => (tone === 'token' ? 'token' : tone === 'matches' ? 'matches' : tone === 'none' ? 'unset' : 'raw')
 
 const GLYPHS = {
-  token: <path d="M6 .5 11.5 6 6 11.5.5 6Z" fill="currentColor" />,
   matches: <path d="M6 1.5 10.5 6 6 10.5 1.5 6Z" fill="none" stroke="currentColor" strokeWidth="1.5" />,
   computed: (
     <>
@@ -38,7 +37,7 @@ const GLYPHS = {
 }
 
 export function ProvenanceMark({ kind }) {
-  if (!kind || kind === 'raw') return null
+  if (!kind || kind === 'raw' || kind === 'token') return null
   if (kind === 'locked') {
     return (
       <span className="sc-prov" data-kind="locked" aria-hidden="true" title="Locked by a type style">
@@ -273,6 +272,7 @@ export default function TokenField({
   const prov = provenance ?? (disabled ? 'locked' : fromTone(tone))
   const provInfo = PROVENANCE[prov] ?? PROVENANCE.raw
   const provText = prov === 'token' && current ? `token ${current}` : prov === 'matches' && current ? `matches ${current}` : provInfo.label
+  const tokenUsed = prov === 'token'
   const clamp = (n) => (min !== null ? Math.max(min, n) : n)
 
   const shown = draft ?? display ?? (Number.isFinite(value) ? String(Math.round(value * 1000) / 1000) : '')
@@ -534,7 +534,8 @@ export default function TokenField({
           <button
             type="button"
             className="sc-ui-token-button sc-ui-focus"
-            aria-label={`Pick a token for ${label}`}
+            data-token-used={tokenUsed ? '' : undefined}
+            aria-label={tokenUsed && current ? `Token for ${label}: ${current}. Pick another` : `Pick a token for ${label}`}
             aria-haspopup="listbox"
             aria-expanded={!!open}
             aria-controls={listId}
