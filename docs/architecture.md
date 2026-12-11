@@ -60,13 +60,23 @@ The inspector's number, text, unit and comment controls are a fork layer in `src
 - The demo's before/after switch (`demo/main.jsx`, `demo/inputs-before.css`) is temporary and demo-only. The package gets the after state.
 - Decision record: `docs/decisions/0004-value-entry-controls.md` and `0005-collapsed-comment.md`; audit: `docs/audits/2026-12-09-inputs.md`.
 
+## Theme
+
+`src/fork/theme.css` owns the visual values: every `--sc-*` token that upstream reads, plus the component tokens for values upstream hard-codes (the Layers width and the edge inset). It groups values as shape, space, type, motion, light colour, dark colour, derived tokens, component geometry and preferences. `docs/theme.md` is the editing guide; `docs/decisions/0006-theme-file.md` records why it exists.
+
+The file wins over upstream by specificity, not source order. The demo injects the upstream stylesheet at runtime, after a normal CSS import, so the theme uses `:root:root`, `[data-theme][data-theme]` and doubled light/dark attribute selectors. The same selectors also keep a light panel on a dark page light, and the reverse.
+
+`theme.css` is imported directly by `demo/main.jsx`, which gives Vite's stylesheet HMR while a value is edited. In the package, `scripts/build-css.mjs` joins it after upstream and the other fork stylesheets. The demo's `?theme` view opens the side panel for live editing.
+
+`test/theme.test.mjs` guards the token contract. It fails when upstream adds a token that the theme does not define, or when the light and dark inputs drift apart.
+
 ## The CSS build
 
 Upstream ships `src/scootch.css` and an inlined copy in `src/styles.js`. Both are written out on upstream releases. Fork CSS must not live in either file.
 
 `scripts/build-css.mjs` runs after `tsc`:
 
-1. Read `src/scootch.css` and every `src/fork/*.css` in sorted order.
+1. Read `src/scootch.css` and every `src/fork/*.css`; the others stay in name order, `theme.css` goes last.
 2. Join them.
 3. Write `dist/scootch.css`.
 4. Replace the `export const CSS` line in `dist/styles.js` with the joined CSS.

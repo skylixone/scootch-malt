@@ -1,0 +1,384 @@
+/* ============================================================================
+   Scootch Malt — theme
+   ============================================================================
+
+   This is the one file for Scootch's look. Edit a value here, save it, and the
+   open demo updates in place (Vite swaps the stylesheet; no reload). The panel,
+   bar, Layers, menus, rulers, guides, markers and the box model all read the
+   tokens below.
+
+   Start with these:
+   - --sc-accent-base  the brand colour (light accent; dark is set apart)
+   - --sc-surface      the panel and layer background
+   - --sc-primary      the main text colour
+   - --sc-font-primary the UI face
+   - --sc-roundness    1 = the design's radius, 2 = pill-shaped controls
+   - --sc-size-344     the side-panel width
+   - --sc-layers-width the Layers width
+   - --sc-space-*      the 4 px spacing scale
+
+   How the file is organised (foundations, theme inputs, derived roles, then
+   component geometry):
+     01  Shape
+     02  Space and density
+     03  Typography
+     04  Motion
+     05  Colour: light
+     06  Colour: dark
+     07  Derived tokens (shadows and aliases)
+     08  Component geometry
+     09  Preferences
+
+   Rules for editing:
+   - Change values, not names. Upstream CSS and the fork's CSS both call the
+     --sc-* names.
+   - A token in 05/06 is an input. A token in 07 is derived by var() or
+     color-mix(); edit the input instead.
+   - Keep the light and dark input blocks in step. Each must define the same
+     colour tokens.
+   - The demo loads upstream CSS twice, so the theme scopes use :root:root and
+     doubled attribute selectors. This wins by specificity, not source order.
+   - Heavy changes to a token that upstream uses for two jobs can move two
+     things at once. The comments below name the jobs.
+
+   A component that hard-codes a length does not move with a token. Group 08
+   covers the few component constants that matter (Layers width, edge inset).
+   ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+   01  Shape
+   ---------------------------------------------------------------------------- */
+
+/* Theme scopes: the root, any themed element, and a portal on the panel theme. */
+:root:root,
+[data-theme][data-theme],
+html[data-scootch-theme] .sc-ui-positioner {
+  --sc-border-width: 1px;
+  --sc-radius-0: 0;
+  --sc-radius-2: calc(2px * var(--sc-roundness));
+  --sc-radius-4: calc(4px * var(--sc-roundness));
+  --sc-radius-6: max(2px, calc(6px * min(var(--sc-roundness), 1) + max(var(--sc-roundness) - 1, 0) * ((var(--sc-control-height) - var(--sc-space-4)) / 2 - 6px)));
+  --sc-radius-8: max(2px, calc(8px * min(var(--sc-roundness), 1) + max(var(--sc-roundness) - 1, 0) * (var(--sc-control-height) / 2 - 8px)));
+  --sc-radius-12: calc(12px * var(--sc-roundness));
+  --sc-radius-full: 100px;
+
+  /* 1 = the shipped radius. 2 = pill. Values between interpolate 6 px and 8 px
+     controls up to a full round. */
+  --sc-roundness: 1;
+}
+
+/* ----------------------------------------------------------------------------
+   02  Space and density
+   ---------------------------------------------------------------------------- */
+
+/* Theme scopes: the root, any themed element, and a portal on the panel theme. */
+:root:root,
+[data-theme][data-theme],
+html[data-scootch-theme] .sc-ui-positioner {
+  /* A 4 px grid, plus 2 px and 6 px for hairlines and dense controls. */
+  --sc-space-0: 0px;
+  --sc-space-2: 2px;
+  --sc-space-4: 4px;
+  --sc-space-6: 6px;
+  --sc-space-8: 8px;
+  --sc-space-12: 12px;
+  --sc-space-16: 16px;
+  --sc-space-20: 20px;
+  --sc-space-24: 24px;
+  --sc-space-32: 32px;
+  --sc-space-40: 40px;
+  --sc-space-48: 48px;
+  --sc-space-64: 64px;
+
+  /* Control rhythm. A larger control height also moves the pill radius in 01. */
+  --sc-size-control-s: 24px;
+  --sc-size-control-m: 28px;
+  --sc-size-control-regular: 32px;
+  --sc-control-height: var(--sc-size-control-regular);
+  --sc-size-hit: var(--sc-space-24);
+  --sc-size-icon-14: 14px;
+  --sc-size-36: 36px;
+
+  --sc-container-pad: var(--sc-space-4);
+  --sc-control-pad: var(--sc-space-12);
+  --sc-control-pad-icon: var(--sc-space-8);
+  --sc-item-pad: var(--sc-space-8);
+  --sc-bar-handle: calc((var(--sc-space-16) + var(--sc-space-20)) / 2);
+}
+
+/* ----------------------------------------------------------------------------
+   03  Typography
+   ---------------------------------------------------------------------------- */
+
+/* Theme scopes: the root, any themed element, and a portal on the panel theme. */
+:root:root,
+[data-theme][data-theme],
+html[data-scootch-theme] .sc-ui-positioner {
+  /* Scootch ships no fonts. These are names the page or the OS may provide. */
+  --sc-font-primary: 'ABC Areal', system-ui, sans-serif;
+  --sc-font-secondary: 'ABC Areal Mono', ui-monospace, monospace;
+  --sc-font-system: system-ui, -apple-system, sans-serif;
+
+  --sc-weight-regular: 400;
+  --sc-weight-medium: 500;
+  --sc-weight-semibold: 600;
+  --sc-line-body: 18px;
+
+  /* Composite text styles. Each is weight / size / line-height / family. */
+  --sc-text-body: var(--sc-weight-medium) 13px / var(--sc-line-body) var(--sc-font-primary);
+  --sc-text-label: var(--sc-weight-medium) 12px / 16px var(--sc-font-primary);
+  --sc-text-xs: var(--sc-weight-medium) 11px / 14px var(--sc-font-primary);
+  --sc-text-code: var(--sc-weight-medium) 12px / 16px var(--sc-font-secondary);
+  --sc-text-tag: var(--sc-weight-regular) 11px / 14px var(--sc-font-secondary);
+}
+
+/* ----------------------------------------------------------------------------
+   04  Motion
+   ---------------------------------------------------------------------------- */
+
+/* Theme scopes: the root, any themed element, and a portal on the panel theme. */
+:root:root,
+[data-theme][data-theme],
+html[data-scootch-theme] .sc-ui-positioner {
+  --sc-dur-instant: 80ms;
+  --sc-dur-micro: 120ms;
+  --sc-dur-fast: 160ms;
+  --sc-dur-standard: 240ms;
+  --sc-dur-slow: 400ms;
+  --sc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sc-ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* ----------------------------------------------------------------------------
+   05  Colour: light
+   ----------------------------------------------------------------------------
+   Inputs only. The light scope is the root and any element that says
+   data-theme="light" (a light panel on a dark page keeps these values).
+   The portal for menus and tooltips takes the panel theme from the root. */
+
+:root:root,
+[data-theme='light'][data-theme='light'],
+html[data-scootch-theme='light'] .sc-ui-positioner {
+  /* Brand and action. --sc-accent follows the brand in light. */
+  --sc-accent: var(--sc-accent-base);
+  --sc-accent-base: #2222ff;
+  --sc-on-accent: oklch(0.985 0 0);
+  --sc-danger-base: hsl(0 84% 60%);
+  --sc-success: #22c55e;
+  --sc-token-used: #7c3aed;
+  --sc-token-raw: #b45309;
+
+  /* Surfaces */
+  --sc-background: oklch(1 0 0);
+  --sc-surface: oklch(1 0 0);
+  --sc-surface-raised: oklch(1 0 0);
+
+  /* Text and lines. grey-40 and grey-60 carry secondary text; grey-5 to grey-20
+     carry fills, hairlines and disabled marks. */
+  --sc-primary: #111111;
+  --sc-grey-5: #f2f4f6;
+  --sc-grey-8: #e9ecef;
+  --sc-grey-12: #dfe3e7;
+  --sc-grey-20: #cacfd5;
+  --sc-grey-40: #969ea7;
+  --sc-grey-60: #656d76;
+  --sc-fill-hover: var(--sc-grey-8);
+  --sc-ring: oklch(0.708 0 0);
+
+  /* Elevation inputs */
+  --sc-shadow-color: rgb(150 158 167);
+  --sc-shadow-point: rgb(0 0 0 / 0.2);
+
+  /* Box model and rulers. These are the diagram colours, not UI chrome. */
+  --sc-box-padding: rgb(147 196 125 / 0.5);
+  --sc-box-padding-fill: #e2f2da;
+  --sc-box-padding-text: oklch(0.45 0.1 150);
+  --sc-box-margin: rgb(246 178 107 / 0.45);
+  --sc-box-margin-fill: #fdf2d7;
+  --sc-box-margin-text: oklch(0.5 0.1 80);
+  --sc-box-gap: rgb(236 94 170 / 0.45);
+  --sc-box-gap-fill: #fbe4f0;
+  --sc-box-gap-text: oklch(0.5 0.15 350);
+  --sc-scootch-guide: #f24822;
+
+  /* Transparency checkerboard in the colour picker */
+  --sc-checker-a: #bbbbbb;
+  --sc-checker-b: #ffffff;
+}
+
+/* ----------------------------------------------------------------------------
+   06  Colour: dark
+   ----------------------------------------------------------------------------
+   The same inputs as 05. The dark grey ramp is mixed from the text and surface
+   colours, so change those two first. */
+
+html[data-theme='dark'][data-theme='dark'],
+html.dark.dark,
+html[data-scootch-page='dark'][data-scootch-page='dark'],
+[data-theme='dark'][data-theme='dark'],
+html[data-scootch-theme='dark'] .sc-ui-positioner {
+  /* Brand and action. The dark accent is deliberately darker than the brand;
+     change both if you change the brand. */
+  --sc-accent: #0000bb;
+  --sc-accent-base: #2222ff;
+  --sc-on-accent: oklch(0.985 0 0);
+  --sc-danger-base: hsl(0 84% 60%);
+  --sc-success: #86efac;
+  --sc-token-used: #b083ff;
+  --sc-token-raw: #fbbf24;
+
+  /* Surfaces */
+  --sc-background: oklch(0 0 0);
+  --sc-surface: oklch(0.18 0 0);
+  --sc-surface-raised: oklch(0.205 0 0);
+
+  /* Text and lines */
+  --sc-primary: #dcdcdc;
+  --sc-grey-5: color-mix(in oklab, var(--sc-primary) 14%, var(--sc-surface));
+  --sc-grey-8: color-mix(in oklab, var(--sc-primary) 18%, var(--sc-surface));
+  --sc-grey-12: color-mix(in oklab, var(--sc-primary) 23%, var(--sc-surface));
+  --sc-grey-20: color-mix(in oklab, var(--sc-primary) 30%, var(--sc-surface));
+  --sc-grey-40: color-mix(in oklab, var(--sc-primary) 62%, var(--sc-surface));
+  --sc-grey-60: color-mix(in oklab, var(--sc-primary) 76%, var(--sc-surface));
+  --sc-fill-hover: var(--sc-grey-12);
+  --sc-ring: oklch(0.556 0 0);
+
+  /* Elevation inputs */
+  --sc-shadow-color: #000000;
+  --sc-shadow-point: rgb(0 0 0 / 0.4);
+
+  /* Box model and rulers */
+  --sc-box-padding: rgb(147 196 125 / 0.45);
+  --sc-box-padding-fill: oklch(0.38 0.07 150);
+  --sc-box-padding-text: oklch(0.85 0.09 150);
+  --sc-box-margin: rgb(246 178 107 / 0.45);
+  --sc-box-margin-fill: oklch(0.38 0.06 75);
+  --sc-box-margin-text: oklch(0.85 0.09 80);
+  --sc-box-gap: rgb(236 94 170 / 0.45);
+  --sc-box-gap-fill: oklch(0.38 0.08 350);
+  --sc-box-gap-text: oklch(0.85 0.09 350);
+  --sc-scootch-guide: #f24822;
+
+  /* Transparency checkerboard */
+  --sc-checker-a: #1f1f1f;
+  --sc-checker-b: #2a2a2a;
+}
+
+/* ----------------------------------------------------------------------------
+   07  Derived tokens
+   ----------------------------------------------------------------------------
+   Do not edit values here unless you are adding a derived token. The block is
+   repeated for every theme scope on purpose: a var() in a custom property is
+   resolved where the property is declared, so a panel that changes its theme
+   must also re-declare the derived tokens. The [data-theme][data-theme] selector
+   carries this block into any panel or specimen that has its own theme. */
+
+/* Theme scopes: the root, any themed element, and a portal on the panel theme. */
+:root:root,
+[data-theme][data-theme],
+html[data-scootch-theme] .sc-ui-positioner {
+  /* Aliases */
+  --sc-link: var(--sc-accent);
+  --sc-marker-fill: var(--sc-link);
+  --sc-marker-text: var(--sc-on-accent);
+  --sc-marker-edge: var(--sc-on-accent);
+  --sc-primary-80: color-mix(in oklab, var(--sc-primary) 80%, transparent);
+  --sc-destructive: var(--sc-danger-base);
+  --sc-destructive-15: color-mix(in oklab, var(--sc-destructive) 15%, transparent);
+  --sc-destructive-25: color-mix(in oklab, var(--sc-destructive) 25%, transparent);
+  --sc-shadow-ring: var(--sc-grey-8);
+
+  /* Elevation. The scales are tuned for small UI, not marketing cards. */
+  --sc-shadow-1: 0 0 0 1px var(--sc-shadow-ring);
+  --sc-shadow-2: 0 0 4px color-mix(in srgb, var(--sc-shadow-color) 4%, transparent), var(--sc-shadow-1);
+  --sc-shadow-3:
+    0 18px 47px color-mix(in srgb, var(--sc-shadow-color) 3%, transparent),
+    0 7.5px 19px color-mix(in srgb, var(--sc-shadow-color) 2%, transparent),
+    0 4px 10.5px color-mix(in srgb, var(--sc-shadow-color) 2%, transparent),
+    0 2.3px 5.8px color-mix(in srgb, var(--sc-shadow-color) 1%, transparent),
+    0 1.2px 3.1px color-mix(in srgb, var(--sc-shadow-color) 1%, transparent),
+    0 0.5px 1.3px color-mix(in srgb, var(--sc-shadow-color) 1%, transparent),
+    var(--sc-shadow-1);
+  --sc-shadow-4:
+    0 17.54px 23.39px color-mix(in srgb, var(--sc-shadow-color) 4%, transparent),
+    0 9.4px 12.5px color-mix(in srgb, var(--sc-shadow-color) 3%, transparent),
+    0 5.25px 7px color-mix(in srgb, var(--sc-shadow-color) 2%, transparent),
+    0 2.79px 3.72px -2px color-mix(in srgb, var(--sc-shadow-color) 1%, transparent),
+    0 1.16px 1.5px color-mix(in srgb, var(--sc-shadow-color) 1%, transparent),
+    var(--sc-shadow-1);
+  --sc-shadow-outline: inset 0 0 0 var(--sc-border-width) var(--sc-grey-8);
+  --sc-shadow-focus: 0 0 0 var(--sc-space-4) var(--sc-grey-12);
+  --sc-shadow-selected: 0 0 0 var(--sc-space-2) var(--sc-background), 0 0 0 calc(var(--sc-space-2) + var(--sc-space-4)) var(--sc-grey-12);
+}
+
+/* ----------------------------------------------------------------------------
+   08  Component geometry
+   ----------------------------------------------------------------------------
+   Tokens that upstream does not expose. The rules below are the only component
+   overrides in this file; they keep the values in one place. */
+
+/* Theme scopes: the root, any themed element, and a portal on the panel theme. */
+:root:root,
+[data-theme][data-theme],
+html[data-scootch-theme] .sc-ui-positioner {
+  --sc-size-panel: 300px; /* colour picker and menu width */
+  --sc-size-240: 240px; /* compact menu width */
+  --sc-size-344: 344px; /* side panel and panel home width */
+
+  /* The Layers overlay is fork code, so it can take a token. */
+  --sc-layers-width: min(280px, calc(100vw - var(--sc-space-32)));
+
+  /* Distance from the window edge. The panel and Layers sit at 8 px; the
+     toggle and its home spots sit at 12 px. */
+  --sc-edge-panel: var(--sc-space-8);
+  --sc-edge-toggle: var(--sc-space-12);
+}
+
+.sc-layers[data-scootch] {
+  width: var(--sc-layers-width);
+}
+
+[data-scootch].sc-panel,
+[data-scootch].sc-home[data-corner='panel'],
+[data-scootch].sc-layers {
+  --sc-edge: var(--sc-edge-panel);
+}
+
+[data-scootch].sc-toggle,
+[data-scootch].sc-home {
+  --sc-edge: var(--sc-edge-toggle);
+}
+
+/* Native scrollbars and form chrome follow the surface they sit on. The page
+   is not touched: only Scootch's own surfaces. */
+:where(.sc-panel, .sc-toolbar, .sc-layers, .sc-toggle, .sc-specimen) {
+  color-scheme: light;
+}
+
+:where(.sc-panel, .sc-toolbar, .sc-layers, .sc-toggle, .sc-specimen)[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+.sc-ui-positioner {
+  color-scheme: light;
+}
+
+html[data-scootch-theme='dark'] .sc-ui-positioner {
+  color-scheme: dark;
+}
+
+/* ----------------------------------------------------------------------------
+   09  Preferences
+   ---------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root,
+  [data-theme][data-theme],
+  html[data-scootch-theme] .sc-ui-positioner {
+    --sc-dur-instant: 0ms;
+    --sc-dur-micro: 0ms;
+    --sc-dur-fast: 0ms;
+    --sc-dur-standard: 0ms;
+    --sc-dur-slow: 0ms;
+  }
+}
