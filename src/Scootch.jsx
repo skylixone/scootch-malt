@@ -26,9 +26,12 @@ import { configure } from './tokens'
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CommentBox, Markers, Sketches, anchorFor, elementFor, mcpRunning, sendToWebhook, setNotesApi, toRelative, useFrame, useNotes } from './Notes'
 import SettingsPage, { UnitsContext, cleanSettings, useBlockHovers, useWiggle } from './Settings'
-import { ALargeSmall, ColorPicker, Gear, Moon, MousePointer, Sun, AnchorGrid, ArrowCounterClockwise, ArrowDown, ArrowUp, ArrowLeftRight, ArrowRight, Bold, Button, CaretDown, Columns, GapHorizontal, GapVertical, JustifyAround, JustifyBetween, JustifyPacked, LineDashed, LineDotted, LineSolid, CornerRadius, Minus, NumberField, Rows, SidePicker, WrapText, LetterSpacing, LineHeight, List, PanelRight, PencilSimple, Plus, RulerCorner, SegmentedControl, ScrollArea, Select, Slider, Switch, Textarea, TokenField, Type, X, BoxModel as LibraryBoxModel, NoteList } from './system/index'
+import { ALargeSmall, ColorPicker, Gear, Moon, MousePointer, Sun, AnchorGrid, ArrowCounterClockwise, ArrowDown, ArrowUp, ArrowLeftRight, ArrowRight, Bold, Button, CaretDown, Columns, GapHorizontal, GapVertical, JustifyAround, JustifyBetween, JustifyPacked, LineDashed, LineDotted, LineSolid, CornerRadius, Minus, Rows, SidePicker, WrapText, LetterSpacing, LineHeight, List, PanelRight, PencilSimple, Plus, RulerCorner, SegmentedControl, ScrollArea, Select, Slider, Switch, Textarea, Type, X, NoteList } from './system/index'
 import Rulers, { RULER_SIZE } from './Rulers'
 import Layers from './fork/Layers'
+import TokenField from './fork/TokenField'
+import NumberField from './fork/NumberField'
+import { BoxModel as LibraryBoxModel } from './fork/Spacing'
 import { LayersIcon } from './fork/icons'
 import { usePersisted } from './fork/persist'
 import {
@@ -347,8 +350,9 @@ function lengthOf(el, prop, read, list) {
   return { px, declared, st: status(declared, px, list) }
 }
 
-function LengthField({ el, prop, read = prop, label, icon, list, record, disabled, display, onText }) {
+function LengthField({ el, prop, read = prop, label, icon, list, record, disabled, display, onText, changed, changedFrom, lockedReason }) {
   const { px, declared, st } = lengthOf(el, prop, read, list)
+  const provenance = disabled ? 'locked' : declared == null ? (px === 0 ? 'unset' : 'computed') : st.kind === 'token' ? 'token' : st.kind === 'matches' ? 'matches' : 'raw'
   return (
     <TokenField
       label={label}
@@ -357,9 +361,15 @@ function LengthField({ el, prop, read = prop, label, icon, list, record, disable
       display={display}
       unit={display ? '' : 'px'}
       tone={display ? 'custom' : px === 0 ? 'none' : st.kind}
+      provenance={provenance}
+      description={declared ? `Declared as ${declared}.` : 'Computed by the browser. Editing sets an inline value.'}
+      invalidMessage="Enter a number in pixels."
+      lockedReason={lockedReason}
       current={st.token}
       min={0}
       disabled={disabled}
+      changed={changed}
+      changedFrom={changedFrom}
       tokens={pxOptions(list)}
       onType={(v) => record(el, prop, `${v}px`, { declared, px })}
       onPick={(t) => record(el, prop, `var(${t})`, { declared, px })}
@@ -372,10 +382,19 @@ function LengthField({ el, prop, read = prop, label, icon, list, record, disable
 // Spacing pieces come from the library (BoxModel), fed from the element and the app's own space tokens: each
 // value is its computed px, "picked" when it's written with a token (and which one). Typing records px;
 // picking records the token.
-const spaceSide = (el, c, prop, list) => {
+const spaceSide = (el, c, prop, list, change) => {
   const px = Math.round((parseFloat(c.getPropertyValue(prop)) || 0) * 1000) / 1000
-  const st = status(declaredValue(el, prop), px, list)
-  return { value: px, picked: st.kind === 'token', token: st.kind === 'token' ? st.token : undefined }
+  const declared = declaredValue(el, prop)
+  const st = status(declared, px, list)
+  const provenance = px === 0 && st.kind !== 'token' ? 'unset' : declared == null ? 'computed' : st.kind === 'token' ? 'token' : st.kind === 'matches' ? 'matches' : 'raw'
+  return {
+    value: px,
+    picked: st.kind === 'token',
+    token: st.kind === 'token' ? st.token : undefined,
+    provenance,
+    changed: !!change,
+    changedFrom: change ? (change.from ?? change.fromValue ?? 'not set') : undefined,
+  }
 }
 const recordSpace = (el, record, prop) => (value, picked, token) => {
   const c = getComputedStyle(el)
@@ -383,7 +402,7 @@ const recordSpace = (el, record, prop) => (value, picked, token) => {
 }
 
 // Margin → padding → content, like Webflow and the browser's inspect panel
-function BoxModel({ el, record }) {
+function BoxModel({ el, record, changeOf = () => null }) {
   const r = el.getBoundingClientRect()
   const c = getComputedStyle(el)
   const n = (p) => parseFloat(c[p]) || 0
@@ -391,7 +410,10 @@ function BoxModel({ el, record }) {
   const h = r.height - n('paddingTop') - n('paddingBottom') - n('borderTopWidth') - n('borderBottomWidth')
   // The scale is the app's own space tokens; an app without any gets plain numbers
   const list = spaceTokens()
-  const sides = (box) => Object.fromEntries(SIDES.map((side) => [side, spaceSide(el, c, `${box}-${side}`, list)]))
+  const sides = (box) => Object.fromEntries(SIDES.map((side) => {
+    const prop = `${box}-${side}`
+    return [side, spaceSide(el, c, prop, list, changeOf(prop))]
+  }))
   const change = (box) => (side, value, picked, token) => recordSpace(el, record, `${box}-${side}`)(value, picked, token)
   return (
     <LibraryBoxModel
@@ -498,7 +520,7 @@ const SIZE_LIMITS = [
   ['max-width', 'Max W', 'Max width'],
   ['max-height', 'Max H', 'Max height'],
 ]
-function SizeField({ el, prop, short, label, list, record }) {
+function SizeField({ el, prop, short, label, list, record, changed, changedFrom }) {
   const c = getComputedStyle(el)
   const computed = c.getPropertyValue(prop) // "320px", or a keyword: auto, none, 50%
   const box = el.getBoundingClientRect()
@@ -509,6 +531,7 @@ function SizeField({ el, prop, short, label, list, record }) {
   const display = px === null ? (declared ?? computed) : plain ? undefined : declared
   const st = status(declared, px, list)
   const from = { declared, px, raw: computed }
+  const provenance = declared == null ? (px ? 'computed' : 'unset') : display ? 'raw' : st.kind === 'token' ? 'token' : st.kind === 'matches' ? 'matches' : 'raw'
   return (
     <TokenField
       label={label}
@@ -517,8 +540,13 @@ function SizeField({ el, prop, short, label, list, record }) {
       display={display}
       unit={display ? '' : 'px'}
       tone={!declared ? 'none' : display ? 'custom' : st.kind}
+      provenance={provenance}
+      description={declared ? `Declared as ${declared}.` : 'Computed by the browser. Editing sets an inline value.'}
+      invalidMessage="Enter a number, or a CSS size like 50%, auto or fit-content."
       current={st.token}
       min={0}
+      changed={changed}
+      changedFrom={changedFrom}
       tokens={pxOptions(list)}
       onType={(v) => record(el, prop, `${v}px`, from)}
       onPick={(t) => record(el, prop, `var(${t})`, from)}
@@ -535,7 +563,7 @@ function SizeField({ el, prop, short, label, list, record }) {
     />
   )
 }
-function SizeFields({ el, record }) {
+function SizeFields({ el, record, changeOf = () => null }) {
   const list = spaceTokens()
   // Showing every limit is for this element only: picking another starts from one row again
   const [more, setMore] = useState({ el, all: false })
@@ -546,7 +574,7 @@ function SizeFields({ el, record }) {
   return rows.map((row, i) => (
     <div key={row[0][0]} className="sc-size-row">
       {row.map(([prop, short, label]) => (
-        <SizeField key={prop} el={el} prop={prop} short={short} label={label} list={list} record={record} />
+        <SizeField key={prop} el={el} prop={prop} short={short} label={label} list={list} record={record} changed={!!changeOf(prop)} changedFrom={changeOf(prop)?.from ?? changeOf(prop)?.fromValue ?? 'not set'} />
       ))}
       {/* The last cell: the + on the first row (unless every limit is set already), and its width kept
           free on the others, so the fields line up */}
@@ -569,7 +597,7 @@ function SizeFields({ el, record }) {
 
 // Margin, padding and size, open whenever the element has any and folded when it has none (byElement), so a fold
 // saved on another element never hides spacing you came to look at. Gap lives in Display: it only exists on a flex or grid box and follows its direction
-function SpacingSection({ el, record, onReset }) {
+function SpacingSection({ el, record, onReset, changeOf = () => null }) {
   const c = getComputedStyle(el)
   // Nothing to see: no margin or padding, and no size written for it
   const unused =
@@ -578,8 +606,8 @@ function SpacingSection({ el, record, onReset }) {
   return (
     <section className="sc-section">
       <Heading onReset={onReset} el={el} unused={unused} byElement>Spacing</Heading>
-      <BoxModel el={el} record={record} />
-      <SizeFields el={el} record={record} />
+      <BoxModel el={el} record={record} changeOf={changeOf} />
+      <SizeFields el={el} record={record} changeOf={changeOf} />
     </section>
   )
 }
@@ -587,8 +615,9 @@ function SpacingSection({ el, record, onReset }) {
 // A type length (size, line height) in px, rem or em. It starts in the Units setting's unit, and shows
 // the computed size in it. Picking another unit keeps the size (16px → 1rem); typing one ("1rem") switches to it.
 const TYPE_UNITS = ['px', 'rem', 'em']
-function UnitField({ el, prop, label, icon, list, record, disabled }) {
+function UnitField({ el, prop, label, icon, list, record, disabled, changed, changedFrom, lockedReason }) {
   const { px, declared, st } = lengthOf(el, prop, prop, list)
+  const provenance = disabled ? 'locked' : declared == null ? (px === 0 ? 'unset' : 'computed') : st.kind === 'token' ? 'token' : st.kind === 'matches' ? 'matches' : 'raw'
   const units = useContext(UnitsContext)
   const [unit, setUnit] = useState(units)
   useEffect(() => setUnit(units), [units])
@@ -611,8 +640,14 @@ function UnitField({ el, prop, label, icon, list, record, disabled }) {
       tokenUnit="px"
       step={unit === 'px' ? 1 : 0.0625}
       tone={px === 0 ? 'none' : st.kind}
+      provenance={provenance}
+      description={declared ? `Declared as ${declared}.` : 'Computed by the browser. Editing sets an inline value.'}
+      invalidMessage={`Enter a number in ${TYPE_UNITS.join(', ')}.`}
+      lockedReason={lockedReason}
       current={st.token}
       disabled={disabled}
+      changed={changed}
+      changedFrom={changedFrom}
       tokens={pxOptions(list)}
       onType={(v, typed) => {
         if (typed) setUnit(typed)
@@ -628,7 +663,7 @@ function UnitField({ el, prop, label, icon, list, record, disabled }) {
   )
 }
 
-function TypeSection({ el, record, onReset }) {
+function TypeSection({ el, record, onReset, changeOf = () => null }) {
   const styles = useMemo(() => typeStyles(), [])
   const sizes = useMemo(() => pxTokens('fontSize'), [])
   const lines = useMemo(() => pxTokens('lineHeight'), [])
@@ -660,6 +695,7 @@ function TypeSection({ el, record, onReset }) {
   // so each can be changed on its own. A class on the element itself always locks them; one inherited
   // from a parent stops locking once the element has its own size (it's been detached).
   const locked = !!used && (used.own || !el.style.getPropertyValue('font-size'))
+  const lockedReason = used ? `Locked by the type style .${used.cls}. Detach the style to edit.` : undefined
   const FROM_STYLE = ['font-family', 'font-size', 'line-height', 'font-weight', 'letter-spacing', 'text-transform']
   const detach = () => {
     const values = FROM_STYLE.map((p) => [p, c.getPropertyValue(p)])
@@ -719,6 +755,10 @@ function TypeSection({ el, record, onReset }) {
           value={null}
           display={hasStyle ? styleDisplay : family}
           tone={hasStyle ? styleState.kind : fontState.kind}
+          provenance={used ? 'token' : matching ? 'matches' : fontDecl ? 'raw' : 'unset'}
+          description={used ? `Uses the type style .${used.cls}. Detaching writes its values onto the element.` : matching ? `Its values match .${matching.cls}, but the class is not applied.` : `Font family: ${fontDecl ?? c.fontFamily}${fontDecl ? '' : ' (inherited)'}.`}
+          changed={!!changeOf('class')}
+          changedFrom={changeOf('class')?.from ? `.${changeOf('class').from}` : 'not set'}
           current={used ? used.cls : matching ? matching.cls : fontState.token ?? family}
           tokens={typeAndFont}
           onPick={pickStyleOrFont}
@@ -732,6 +772,11 @@ function TypeSection({ el, record, onReset }) {
           step={100}
           disabled={locked}
           tone={weightState.kind}
+          provenance={locked ? 'locked' : weightState.kind === 'token' ? 'token' : weightState.kind === 'matches' ? 'matches' : weightDecl ? 'raw' : 'computed'}
+          description={weightDecl ? `Declared as ${weightDecl}.` : 'Computed from the cascade.'}
+          lockedReason={lockedReason}
+          changed={!!changeOf('font-weight')}
+          changedFrom={changeOf('font-weight')?.from ?? changeOf('font-weight')?.fromValue ?? 'not set'}
           current={weightState.token}
           tokens={weights.map((w) => ({ name: w.name, label: w.value }))}
           onType={(v) => record(el, 'font-weight', String(v), { declared: weightDecl, raw: c.fontWeight })}
@@ -739,8 +784,8 @@ function TypeSection({ el, record, onReset }) {
           title={`font-weight: ${weightDecl ?? c.fontWeight}`}
         />
         <div className="sc-pair">
-          <UnitField el={el} prop="font-size" label="Size" icon={<ALargeSmall size={14} />} list={sizes} record={record} disabled={locked} />
-          <UnitField el={el} prop="line-height" label="Line height" icon={<LineHeight size={14} />} list={lines} record={record} disabled={locked} />
+          <UnitField el={el} prop="font-size" label="Size" icon={<ALargeSmall size={14} />} list={sizes} record={record} disabled={locked} changed={!!changeOf('font-size')} changedFrom={changeOf('font-size')?.from ?? changeOf('font-size')?.fromValue ?? 'not set'} lockedReason={lockedReason} />
+          <UnitField el={el} prop="line-height" label="Line height" icon={<LineHeight size={14} />} list={lines} record={record} disabled={locked} changed={!!changeOf('line-height')} changedFrom={changeOf('line-height')?.from ?? changeOf('line-height')?.fromValue ?? 'not set'} lockedReason={lockedReason} />
         </div>
         <div className="sc-pair">
           <div className="sc-case">
@@ -763,6 +808,11 @@ function TypeSection({ el, record, onReset }) {
             disabled={locked}
             unit="em"
             tone={trackEm === 0 ? 'none' : trackState.kind}
+            provenance={locked ? 'locked' : trackState.kind === 'token' ? 'token' : trackState.kind === 'matches' ? 'matches' : trackDecl ? 'raw' : 'computed'}
+            description={trackDecl ? `Declared as ${trackDecl}.` : 'Computed from the cascade.'}
+            lockedReason={lockedReason}
+            changed={!!changeOf('letter-spacing')}
+            changedFrom={changeOf('letter-spacing')?.from ?? changeOf('letter-spacing')?.fromValue ?? 'not set'}
             current={trackState.token}
             tokens={tracking.map((t) => ({ name: t.name, label: t.value }))}
             onType={(v) => record(el, 'letter-spacing', `${v}em`, { declared: trackDecl, raw: c.letterSpacing })}
@@ -770,7 +820,7 @@ function TypeSection({ el, record, onReset }) {
             title={`letter-spacing: ${trackDecl ?? c.letterSpacing}`}
           />
         </div>
-        <ColourField el={el} prop="color" value={c.color} label="Colour" record={record} />
+        <ColourField el={el} prop="color" value={c.color} label="Colour" record={record} changed={!!changeOf('color')} changedFrom={changeOf('color')?.from ?? changeOf('color')?.fromValue ?? 'not set'} />
       </div>
     </section>
   )
@@ -789,7 +839,7 @@ const hexOf = (value) => {
 // A colour as a token field (Type, Fill and Border): the token's name or the raw colour, with its swatch.
 // value: the computed colour. empty: nothing to show (no fill, no border line), so it reads as none.
 // Picking records the token, the colour picker the raw colour.
-function ColourField({ el, prop, value, label, empty = false, record }) {
+function ColourField({ el, prop, value, label, empty = false, record, changed, changedFrom }) {
   const colours = useMemo(() => colourTokens(), [])
   const declared = declaredValue(el, prop)
   const state = matchState(declared, colours.find((t) => t.rgb === value))
@@ -800,6 +850,10 @@ function ColourField({ el, prop, value, label, empty = false, record }) {
       display={empty ? 'none' : state.token ? state.token.replace(/^--/, '') : hexOf(value)}
       swatch={empty ? undefined : value}
       tone={empty ? 'none' : state.kind}
+      provenance={empty ? 'unset' : state.kind === 'token' ? 'token' : state.kind === 'matches' ? 'matches' : 'raw'}
+      description={empty ? 'No colour is set.' : declared ? `Declared as ${declared}.` : `Computed colour ${value}.`}
+      changed={changed}
+      changedFrom={changedFrom}
       current={state.token}
       tokens={colours.map((t) => ({ name: t.name, label: '', swatch: `var(${t.name})` }))}
       onPick={(t) => record(el, prop, `var(${t})`, { declared, raw: value })}
@@ -810,7 +864,7 @@ function ColourField({ el, prop, value, label, empty = false, record }) {
 
 // Fill: the background colour (a gradient or image is shown, not edited). An SVG shape has no background:
 // its fill is the SVG fill property, so that is what shows and what a change sets.
-function FillSection({ el, record, onReset }) {
+function FillSection({ el, record, onReset, changeOf = () => null }) {
   const c = getComputedStyle(el)
   const svg = el instanceof SVGElement
   const paint = svg ? c.fill : c.backgroundColor
@@ -823,7 +877,7 @@ function FillSection({ el, record, onReset }) {
     <section className="sc-section">
       <Heading onReset={onReset} el={el} unused={clear && !image}>Fill</Heading>
       {/* Laid out like the other colour fields (Type, Border): the heading says what it is, so no label */}
-      <ColourField el={el} prop={svg ? 'fill' : 'background-color'} value={bg} label="Fill colour" empty={clear} record={record} />
+      <ColourField el={el} prop={svg ? 'fill' : 'background-color'} value={bg} label="Fill colour" empty={clear} record={record} changed={!!changeOf(svg ? 'fill' : 'background-color')} changedFrom={changeOf(svg ? 'fill' : 'background-color')?.from ?? changeOf(svg ? 'fill' : 'background-color')?.fromValue ?? 'not set'} />
       {image && (
         <div className="sc-row" title={image}>
           <span className="sc-label">image</span>
@@ -859,7 +913,7 @@ const cornersFrom = (text) => {
   return [tl, tr, br, bl]
 }
 
-function BorderSection({ el, record, onReset }) {
+function BorderSection({ el, record, onReset, changeOf = () => null }) {
   const widths = useMemo(() => pxTokens('borderWidth'), [])
   const radii = useMemo(() => pxTokens('radius'), [])
   const [side, setSide] = useState(() => sideOf(el))
@@ -892,9 +946,9 @@ function BorderSection({ el, record, onReset }) {
               if (!lined && v !== 'none') rec(`${pre}-width`, 'var(--border-width)', c.getPropertyValue(`border-${shown}-width`))
             }}
           />
-          <ColourField el={el} prop={`${pre}-color`} value={colour} label="Colour" empty={!lined} record={record} />
+          <ColourField el={el} prop={`${pre}-color`} value={colour} label="Colour" empty={!lined} record={record} changed={!!changeOf(`${pre}-color`)} changedFrom={changeOf(`${pre}-color`)?.from ?? changeOf(`${pre}-color`)?.fromValue ?? 'not set'} />
           <div className="sc-pair">
-            <LengthField el={el} prop={`${pre}-width`} read={`border-${shown}-width`} label="Width" icon={<Minus size={14} />} list={widths} record={record} disabled={style === 'none'} />
+            <LengthField el={el} prop={`${pre}-width`} read={`border-${shown}-width`} label="Width" icon={<Minus size={14} />} list={widths} record={record} disabled={style === 'none'} lockedReason="Locked by the border style. Choose a line style to edit the width." changed={!!changeOf(`${pre}-width`)} changedFrom={changeOf(`${pre}-width`)?.from ?? changeOf(`${pre}-width`)?.fromValue ?? 'not set'} />
             <LengthField
               el={el}
               prop="border-radius"
@@ -903,6 +957,9 @@ function BorderSection({ el, record, onReset }) {
               icon={<CornerRadius size={14} />}
               list={radii}
               record={record}
+              invalidMessage="Enter up to four numbers, for example 8, 8, 0, 0."
+              changed={!!changeOf('border-radius')}
+              changedFrom={changeOf('border-radius')?.from ?? changeOf('border-radius')?.fromValue ?? 'not set'}
               display={mixed ? corners.join(', ') : undefined}
               onText={(text) => {
                 const n = cornersFrom(text)
@@ -943,7 +1000,7 @@ const anchorXY = (a) => [a.includes('left') ? 0 : a.includes('right') ? 2 : 1, a
 const tracks = (v) => (!v || v === 'none' ? 0 : v.replace(/\[[^\]]*\]/g, '').trim().split(/\s+/).filter(Boolean).length)
 const iconOption = (value, Icon, name) => ({ value, label: <Icon size={14} aria-label={name} /> })
 
-function DisplaySection({ el, record, onReset }) {
+function DisplaySection({ el, record, onReset, changeOf = () => null }) {
   const space = useMemo(() => spaceTokens(), [])
   const c = getComputedStyle(el)
   const rec = (prop, to) => record(el, prop, to, { declared: declaredValue(el, prop), raw: c.getPropertyValue(prop) })
@@ -982,6 +1039,8 @@ function DisplaySection({ el, record, onReset }) {
       icon={prop === 'column-gap' ? <GapHorizontal size={14} /> : <GapVertical size={14} />}
       list={space}
       record={record}
+      changed={!!changeOf(prop)}
+      changedFrom={changeOf(prop)?.from ?? changeOf(prop)?.fromValue ?? 'not set'}
     />
   )
   const gaps = across ? ['column-gap', 'row-gap'] : ['row-gap', 'column-gap']
@@ -1721,14 +1780,15 @@ function ElementHead({ title, sub, onParent, onDeselect }) {
 
 // reset(key): that section's reset, or null when it has no changes. allSections: show Type even when
 // the element has no text of its own (the specimen, to show every section at once)
-function ElementSections({ el, record, reset = () => null, allSections = false }) {
+function ElementSections({ el, record, reset = () => null, allSections = false, changes = [] }) {
+  const changeOf = (prop) => changes.find((ch) => ch.el === el && ch.prop === prop) ?? null
   return (
     <>
-      <SpacingSection el={el} record={record} onReset={reset('spacing')} />
-      <DisplaySection el={el} record={record} onReset={reset('display')} />
-      {(allSections || hasOwnText(el)) && <TypeSection el={el} record={record} onReset={reset('type')} />}
-      <FillSection el={el} record={record} onReset={reset('fill')} />
-      <BorderSection el={el} record={record} onReset={reset('border')} />
+      <SpacingSection el={el} record={record} onReset={reset('spacing')} changeOf={changeOf} />
+      <DisplaySection el={el} record={record} onReset={reset('display')} changeOf={changeOf} />
+      {(allSections || hasOwnText(el)) && <TypeSection el={el} record={record} onReset={reset('type')} changeOf={changeOf} />}
+      <FillSection el={el} record={record} onReset={reset('fill')} changeOf={changeOf} />
+      <BorderSection el={el} record={record} onReset={reset('border')} changeOf={changeOf} />
     </>
   )
 }
@@ -1995,6 +2055,12 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
   const active = embed || ((opened || bar) && !hidden)
   const activeRef = useRef(active)
   activeRef.current = active
+  // The panel's own theme, exposed on the root so a portal (the unit menu) can take the same tokens
+  useEffect(() => {
+    if (!active) return
+    document.documentElement.dataset.scootchTheme = theme
+    return () => delete document.documentElement.dataset.scootchTheme
+  }, [active, theme])
   // Embedded, the rulers' guides are kept apart from the full Scootch's (on the same site in dev)
   const canDraw = !embed || tools.includes('draw')
   const canRule = !embed || tools.includes('rulers')
@@ -2940,7 +3006,7 @@ export default function Scootch({ notesApi: notesUrl = '/api/notes', tokens, tab
               />
               <PanelScroll>
                 <UnitsContext.Provider value={settings.units}>
-                  <ElementSections key={pageTheme} el={selected} record={record} reset={sectionReset} />
+                  <ElementSections key={pageTheme} el={selected} record={record} reset={sectionReset} changes={changes} />
                 </UnitsContext.Provider>
                 <ControlSections selected={selected} />
               </PanelScroll>

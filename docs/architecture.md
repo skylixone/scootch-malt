@@ -49,9 +49,20 @@ Any feature that hides or moves the panel must keep these values consistent. A h
 
 The tree is read-only. It does not rename, reorder, hide or lock anything.
 
+## Value-entry controls
+
+The inspector's number, text, unit and comment controls are a fork layer in `src/fork/`:
+
+- `TokenField.jsx`, `Spacing.jsx`, `Comments.jsx` and `NumberField.jsx` are copies of the vendored components with the state, validation, keyboard and ARIA changes. `Scootch.jsx` and `Notes.jsx` import the copies; `src/system/*` stays untouched.
+- `CommentFold.jsx` folds the panel's Comment section to its heading by default. Opening it, or opening a note from its marker, shows the threads and puts the caret in the first field. The fold is not persisted; every picked element starts folded.
+- The state channel is `data-provenance` (`unset`, `computed`, `inherited`, `token`, `matches`, `raw`, `locked`), plus `data-invalid`, `data-changed` and `data-locked`. `data-tone` is kept for the rest of the panel.
+- `src/fork/inputs.css` carries the state palette, 2 px focus rings, 24 px hit areas and forced-colours rules. The build joins it after upstream CSS.
+- The demo's before/after switch (`demo/main.jsx`, `demo/inputs-before.css`) is temporary and demo-only. The package gets the after state.
+- Decision record: `docs/decisions/0004-value-entry-controls.md` and `0005-collapsed-comment.md`; audit: `docs/audits/2026-12-09-inputs.md`.
+
 ## Theme
 
-`src/fork/theme.css` owns the visual values: every `--sc-*` token that upstream reads, plus the component tokens for values upstream hard-codes (the Layers width and the edge inset). It groups values as shape, space, type, motion, light colour, dark colour, derived tokens, component geometry and preferences. `docs/theme.md` is the editing guide; `docs/decisions/0005-theme-file.md` records why it exists.
+`src/fork/theme.css` owns the visual values: every `--sc-*` token that upstream reads, plus the component tokens for values upstream hard-codes (the Layers width and the edge inset). It groups values as shape, space, type, motion, light colour, dark colour, derived tokens, component geometry and preferences. `docs/theme.md` is the editing guide; `docs/decisions/0006-theme-file.md` records why it exists.
 
 The file wins over upstream by specificity, not source order. The demo injects the upstream stylesheet at runtime, after a normal CSS import, so the theme uses `:root:root`, `[data-theme][data-theme]` and doubled light/dark attribute selectors. The same selectors also keep a light panel on a dark page light, and the reverse.
 
@@ -71,7 +82,7 @@ Upstream ships `src/scootch.css` and an inlined copy in `src/styles.js`. Both ar
 4. Replace the `export const CSS` line in `dist/styles.js` with the joined CSS.
 5. Check that both dist files hold the joined CSS, or fail the build.
 
-The demo imports the source CSS files directly. A package consumer receives the dist form, where the component injects the joined CSS.
+The demo imports the source CSS files directly, except `src/fork/inputs.css`: the demo appends that layer after the runtime-injected upstream stylesheet, because `useStyles` inserts upstream CSS after a normal import. A package consumer receives the dist form, where the component injects the joined CSS.
 
 ## Testing
 

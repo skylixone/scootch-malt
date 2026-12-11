@@ -1,4 +1,4 @@
-# 0005: One fork-owned theme file
+# 0006: One fork-owned theme file
 
 Date: 2026-12-10
 Status: Accepted
