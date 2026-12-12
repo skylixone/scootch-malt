@@ -1,7 +1,7 @@
 # 0004: Value-entry state layer in the fork
 
 Date: 2026-12-09
-Status: accepted
+Status: accepted; the comment composer's visible label, hint and outer boundary are superseded by [0007](0007-plain-comment-composer.md).
 Issue: the input audit (docs/audits/2026-12-09-inputs.md)
 
 ## Context
