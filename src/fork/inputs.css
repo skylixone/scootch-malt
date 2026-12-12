@@ -551,25 +551,11 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
   display: flex;
   flex-direction: column;
   gap: var(--sc-space-6);
-  padding: var(--sc-space-8);
-  border: var(--sc-border-width) solid var(--sc-input-border);
-  border-radius: var(--sc-radius-8);
-  background: var(--sc-input-field);
 }
 
-.sc-ui-comment-composer[data-invalid] {
+.sc-ui-comment-composer[data-invalid] .sc-ui-textarea {
   border-color: var(--sc-input-invalid-border);
   background: var(--sc-input-invalid-bg);
-}
-
-.sc-ui-comment-composer .sc-ui-field-label {
-  color: var(--sc-input-text);
-  font: var(--sc-text-label);
-}
-
-.sc-ui-comment-composer .sc-ui-field-description {
-  color: var(--sc-input-muted);
-  font: var(--sc-text-xs);
 }
 
 .sc-ui-comment-composer .sc-ui-textarea {
@@ -744,7 +730,6 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
 @media (forced-colors: active) {
   .sc-ui-token-field,
   .sc-ui-space-value,
-  .sc-ui-comment-composer,
   .sc-ui-comment-composer .sc-ui-textarea,
   .sc-ui-comment-save,
   .sc-ui-token-list {
@@ -775,7 +760,7 @@ html[data-scootch-theme='dark'] .sc-ui-positioner {
 
   .sc-ui-token-field[data-invalid],
   .sc-ui-space-value[data-invalid],
-  .sc-ui-comment-composer[data-invalid] {
+  .sc-ui-comment-composer[data-invalid] .sc-ui-textarea {
     border-style: double;
     border-width: 3px;
   }

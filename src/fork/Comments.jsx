@@ -1,8 +1,8 @@
 'use client'
 
 // Fork copy of the vendored Comments component. It keeps the thread/marker API and changes the
-// composer: a persistent visible label, a persistent hint, a visible boundary, a Save button and an
-// inline error. Enter saves; Shift+Enter adds a line; Escape leaves the box without closing the panel.
+// composer: one input, one Save action, an inline error and an accessible name without a visible label.
+// Enter saves; Shift+Enter adds a line; Escape leaves the box without closing the panel.
 import { useEffect, useRef, useState } from 'react'
 import Textarea from '../system/Textarea'
 import { WarningIcon } from './icons'
@@ -112,8 +112,8 @@ export function CommentBox({ notes, onAdd, onChange, onRemove, placeholder = 'Ad
       <div className="sc-ui-comment-composer" data-invalid={error || undefined}>
         <Textarea
           autoFocus={autoFocus}
-          label="New comment"
-          description="Enter saves. Shift+Enter adds a line."
+          aria-label="New comment"
+          invalid={!!error}
           placeholder={placeholder}
           minRows={2}
           maxRows={6}
