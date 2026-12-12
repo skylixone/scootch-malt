@@ -136,14 +136,14 @@ test('the demo switch flips the attribute and the input styles', async ({ page, 
       fieldBg: getComputedStyle(f).backgroundColor,
       fieldBorder: getComputedStyle(f).borderTopWidth,
       composerPadding: getComputedStyle(c).paddingTop,
-      label: getComputedStyle(c.querySelector('.sc-ui-field-label')).display,
+      composerBorder: getComputedStyle(c).borderTopWidth,
       saveVisible: !!save && save.getClientRects().length > 0,
     }
   })
   expect(before.fieldBg).toBe('rgb(242, 244, 246)')
   expect(before.fieldBorder).toBe('0px')
   expect(before.composerPadding).toBe('0px')
-  expect(before.label).toBe('none')
+  expect(before.composerBorder).toBe('0px')
   expect(before.saveVisible).toBe(false)
 
   await page.getByRole('button', { name: 'Inputs: before' }).click()
@@ -158,14 +158,14 @@ test('the demo switch flips the attribute and the input styles', async ({ page, 
       fieldBg: getComputedStyle(f).backgroundColor,
       fieldBorder: getComputedStyle(f).borderTopWidth,
       composerPadding: getComputedStyle(c).paddingTop,
-      label: getComputedStyle(c.querySelector('.sc-ui-field-label')).display,
+      composerBorder: getComputedStyle(c).borderTopWidth,
       saveVisible: !!save && save.getClientRects().length > 0,
     }
   })
   expect(after.fieldBg).not.toBe(before.fieldBg)
   expect(after.fieldBorder).toBe('1px')
-  expect(after.composerPadding).toBe('8px')
-  expect(after.label).toBe('block')
+  expect(after.composerPadding).toBe('0px')
+  expect(after.composerBorder).toBe('0px')
   expect(after.saveVisible).toBe(true)
 
   await page.goto('/inputs-default')
@@ -290,23 +290,29 @@ test('focus is visible, keyboard edits, Escape cancels and select-all works', as
   await expect(widthInput(page)).toHaveValue('420')
 })
 
-test('the comment composer has a label, hint, contrast, save and keyboard behaviour', async ({ page, request }) => {
+test('the comment composer is one field and one save action', async ({ page, request }) => {
   await open(page, request, '/inputs-comment')
   const textarea = page.getByLabel('New comment')
-  await expect(page.getByText('New comment', { exact: true })).toBeVisible()
-  await expect(page.getByText('Enter saves. Shift+Enter adds a line.')).toBeVisible()
-  await expect(textarea).toHaveAccessibleDescription(/Enter saves/)
+  await expect(textarea).toBeVisible()
+  await expect(textarea).toHaveAccessibleName('New comment')
+  await expect(page.getByText('New comment', { exact: true })).toHaveCount(0)
+  await expect(page.locator('.sc-ui-comment-composer .sc-ui-field-label')).toHaveCount(0)
+  await expect(page.locator('.sc-ui-comment-composer .sc-ui-field-description')).toHaveCount(0)
+  await expect(page.getByText('Enter saves. Shift+Enter adds a line.')).toHaveCount(0)
+  await expect(textarea).toHaveAttribute('placeholder', 'Add a note. Enter to save')
+
+  const composer = page.locator('.sc-ui-comment-composer')
+  await expect(composer).toHaveCSS('padding-top', '0px')
+  await expect(composer).toHaveCSS('border-top-width', '0px')
+  await expect(composer).toHaveCSS('background-color', /rgba\(0, 0, 0, 0\)/)
+  await expect(textarea).toHaveCSS('border-top-width', '1px')
   await expect(page.getByRole('button', { name: 'Save note' })).toBeDisabled()
 
   const light = {
     placeholder: await contrast(page, '.sc-pinned textarea', '::placeholder'),
-    label: await contrast(page, '.sc-pinned .sc-ui-field-label'),
-    hint: await contrast(page, '.sc-pinned .sc-ui-field-description'),
     boundary: await borderContrast(page, '.sc-pinned textarea'),
   }
   expect(light.placeholder.ratio).toBeGreaterThanOrEqual(4.5)
-  expect(light.label.ratio).toBeGreaterThanOrEqual(4.5)
-  expect(light.hint.ratio).toBeGreaterThanOrEqual(4.5)
   expect(light.boundary).toBeGreaterThanOrEqual(3)
 
   await textarea.focus()
@@ -339,8 +345,6 @@ test('text and placeholder contrast pass in light and dark', async ({ page, requ
     ['width unit', '.sc-size-row .sc-ui-token-unit'],
     ['locked type', '.sc-type .sc-ui-token-field[data-provenance="locked"] input'],
     ['comment placeholder', '.sc-pinned textarea::placeholder'],
-    ['comment label', '.sc-pinned .sc-ui-field-label'],
-    ['comment hint', '.sc-pinned .sc-ui-field-description'],
   ]
   for (const [name, sel] of pairs) {
     const pseudo = sel.endsWith('::placeholder') ? '::placeholder' : null
